@@ -45,13 +45,17 @@ def nueva_ejecucion():
         {"n": len(ST["historial"]) + 1, "campo": campo, "nombre": nombre,
          "metodo": metodo, "ns": ns}
     )
-    sortear_busqueda()
+    if "busqueda" not in ST:
+        sortear_busqueda()  # solo el primer sorteo (al abrir la página o al eliminar registros)
+    elif ST["busqueda"] == "Binaria":
+        ST["resultado"] = None  # el resultado de una binaria depende del orden anterior
+        ST["error"] = None
 
 
 def iniciar():
     datos, ns_carga = alg.cargar_excel(RUTA_EXCEL)
     ST.clear()
-    ST.update(datos=datos, ns_carga=ns_carga, historial=[], ver_carga=False,
+    ST.update(datos=datos, ns_carga=ns_carga, historial=[], ver_carga=False, ver_orden=False,
               resultado=None, error=None)
     nueva_ejecucion()
 
@@ -69,25 +73,74 @@ PLANTILLA = """
 <html lang="es"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Captura Marítima y Registro Pesquero</title>
+<link href="https://fonts.googleapis.com/css2?family=Source+Sans+3:wght@400;600;700&display=swap" rel="stylesheet">
 <style>
- body{font-family:system-ui,Arial,sans-serif;margin:0;background:#f4f7fa;color:#1b2a38}
+ :root,[data-tema="streamlit"]{color-scheme:dark;--fondo:#0e1117;--texto:#fafafa;--panel:#0e1117;--borde:#31333f;--fila:#262730;--th:#1a1c24;--acento:#ff4b4b;--titulo:#fafafa;
+  --btn-bg:#262730;--btn-tx:#fafafa;--btn-bd:rgba(250,250,250,.2);--rojo:#ff4b4b;
+  --ok-bg:rgba(33,195,84,.18);--ok-tx:#5ce488;--ok-bd:#21c354;
+  --info-bg:rgba(28,131,225,.18);--info-tx:#c7ebff;--info-bd:#1c83e1;
+  --warn-bg:rgba(255,227,18,.12);--warn-tx:#ffffc2;--warn-bd:#ffe312;
+  --err-bg:rgba(255,43,43,.14);--err-tx:#ffb3b3;--err-bd:#ff2b2b}
+ [data-tema="blanco"]{color-scheme:light;--fondo:#ffffff;--texto:#1b2a38;--panel:#ffffff;--borde:#d5dde6;--fila:#e6ebf1;--th:#eef2f7;--acento:#2f6fb5;--titulo:#1b2a38;
+  --btn-bg:#2f6fb5;--btn-tx:#fff;--btn-bd:transparent;--rojo:#c0392b;
+  --ok-bg:#e3f6e8;--ok-tx:#14361f;--ok-bd:#2e9d4f;
+  --info-bg:#e6f0fb;--info-tx:#12304f;--info-bd:#2f6fb5;
+  --warn-bg:#fff6dd;--warn-tx:#4a3a00;--warn-bd:#d9a400;
+  --err-bg:#fde7e7;--err-tx:#5a1a14;--err-bd:#c0392b}
+ [data-tema="azul"]{color-scheme:light;--fondo:#e3eefb;--texto:#12304f;--panel:#f7fbff;--borde:#a9c4e4;--fila:#cfe0f5;--th:#cfe0f5;--acento:#1f5fa8;--titulo:#0d3a6b;
+  --btn-bg:#1f5fa8;--btn-tx:#fff;--btn-bd:transparent;--rojo:#c0392b;
+  --ok-bg:#e3f6e8;--ok-tx:#14361f;--ok-bd:#2e9d4f;
+  --info-bg:#e6f0fb;--info-tx:#12304f;--info-bd:#2f6fb5;
+  --warn-bg:#fff6dd;--warn-tx:#4a3a00;--warn-bd:#d9a400;
+  --err-bg:#fde7e7;--err-tx:#5a1a14;--err-bd:#c0392b}
+ body{font-family:"Source Sans 3","Source Sans Pro",system-ui,Arial,sans-serif;margin:0;background:var(--fondo);color:var(--texto)}
  main{max-width:1200px;margin:auto;padding:20px}
- h1{font-size:1.7rem} h2{margin-top:2rem;border-bottom:2px solid #cfd8e3;padding-bottom:4px}
- .ok{background:#e3f6e8;border-left:5px solid #2e9d4f;padding:10px 14px;margin:10px 0;border-radius:4px}
- .info{background:#e6f0fb;border-left:5px solid #2f6fb5;padding:10px 14px;margin:10px 0;border-radius:4px}
- .warn{background:#fff6dd;border-left:5px solid #d9a400;padding:10px 14px;margin:10px 0;border-radius:4px}
- .err{background:#fde7e7;border-left:5px solid #c0392b;padding:10px 14px;margin:10px 0;border-radius:4px}
- button,.btn{background:#2f6fb5;color:#fff;border:0;padding:8px 16px;border-radius:6px;cursor:pointer;font-size:.95rem;text-decoration:none;display:inline-block}
- button.rojo{background:#c0392b}
- input[type=text],select{padding:7px;border:1px solid #aab7c4;border-radius:6px;min-width:260px}
- .wrap{overflow-x:auto;background:#fff;border:1px solid #d5dde6;border-radius:6px;margin:6px 0}
- table{border-collapse:collapse;font-size:.8rem;width:100%}
- th,td{padding:4px 8px;border-bottom:1px solid #e6ebf1;white-space:nowrap;text-align:left}
- th{background:#eaf0f6;position:sticky;top:0}
+ h1{font-size:2.2rem;font-weight:700;color:var(--titulo)} h2{margin-top:2rem;border-bottom:1px solid var(--borde);padding-bottom:4px;color:var(--titulo)}
+ .ok{background:var(--ok-bg);color:var(--ok-tx);border-left:5px solid var(--ok-bd);padding:12px 16px;margin:10px 0;border-radius:8px}
+ .info{background:var(--info-bg);color:var(--info-tx);border-left:5px solid var(--info-bd);padding:12px 16px;margin:10px 0;border-radius:8px}
+ .warn{background:var(--warn-bg);color:var(--warn-tx);border-left:5px solid var(--warn-bd);padding:12px 16px;margin:10px 0;border-radius:8px}
+ .err{background:var(--err-bg);color:var(--err-tx);border-left:5px solid var(--err-bd);padding:12px 16px;margin:10px 0;border-radius:8px}
+ button,.btn{background:var(--btn-bg);color:var(--btn-tx);border:1px solid var(--btn-bd);padding:8px 16px;border-radius:8px;cursor:pointer;font-size:1rem;font-family:inherit;text-decoration:none;display:inline-block}
+ button:hover,.btn:hover{border-color:var(--acento);color:var(--acento)}
+ button.rojo{background:var(--rojo);color:#fff;border-color:var(--rojo)}
+ button.rojo:hover{color:#fff;filter:brightness(1.1)}
+ .temas{display:flex;gap:8px;align-items:center;justify-content:flex-end;margin-bottom:6px}
+ .temas button{background:var(--panel);color:var(--texto);border:2px solid var(--borde);padding:5px 12px}
+ .temas button.activo{border-color:var(--acento);font-weight:700}
+ input[type=text],select{padding:8px;border:1px solid var(--borde);border-radius:8px;min-width:260px;background:var(--fila);color:var(--texto);font-family:inherit}
+ .wrap{overflow-x:auto;background:var(--panel);border:1px solid var(--borde);border-radius:8px;margin:6px 0}
+ table{border-collapse:collapse;font-size:.85rem;width:100%}
+ th,td{padding:6px 10px;border-bottom:1px solid var(--fila);white-space:nowrap;text-align:left}
+ th{background:var(--th);position:sticky;top:0}
  .cols{display:grid;grid-template-columns:1fr 1fr;gap:14px} @media(max-width:900px){.cols{grid-template-columns:1fr}}
- pre{background:#fff;border:1px solid #d5dde6;padding:10px;border-radius:6px;overflow-x:auto}
+ pre{background:var(--panel);border:1px solid var(--borde);padding:10px;border-radius:8px;overflow-x:auto}
+ hr{border:0;border-top:1px solid var(--borde)}
  form{display:inline}
-</style></head><body><main>
+ h2{scroll-margin-top:12px}
+ .bloque{margin:18px 0;padding:14px;border:1px solid var(--borde);border-radius:12px;background:var(--panel)}
+ .bloque .wrap{border:0;margin:0}
+ .bloque-t{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px;margin-bottom:10px}
+ .chip{background:var(--th);border:1px solid var(--borde);padding:4px 14px;border-radius:999px;font-weight:700}
+ .rango{opacity:.7;font-size:.9rem}
+ .separador{text-align:center;letter-spacing:.6em;opacity:.45;font-size:1.4rem;margin:2px 0}
+</style>
+<script>
+ (function(){var t='streamlit';try{t=localStorage.getItem('tema')||'streamlit';}catch(e){}
+  document.documentElement.setAttribute('data-tema',t);})();
+ function setTema(t){document.documentElement.setAttribute('data-tema',t);
+  try{localStorage.setItem('tema',t);}catch(e){}marcar();}
+ function marcar(){var t=document.documentElement.getAttribute('data-tema');
+  document.querySelectorAll('.temas button').forEach(function(b){
+   b.className=(b.getAttribute('data-t')===t)?'activo':'';});}
+ document.addEventListener('DOMContentLoaded',marcar);
+</script></head><body><main>
+
+<div class="temas"><span>Color:</span>
+ <button type="button" data-t="streamlit" onclick="setTema('streamlit')">⚫ Oscuro</button>
+ <button type="button" data-t="blanco" onclick="setTema('blanco')">⚪ Blanco</button>
+ <button type="button" data-t="azul" onclick="setTema('azul')">🔵 Azul</button>
+</div>
+
 
 <h1>🐟 Captura Marítima y Registro Pesquero Ribereño y de Alta Mar</h1>
 <p>Proyecto que procesa <b>15,000 registros de arribo</b> de CONAPESCA/SEMAR/INAPESCA
@@ -97,33 +150,51 @@ de cada algoritmo en nanosegundos.</p>
 
 <div class="ok">Se cargaron {{ "{:,}".format(n_datos) }} registros en memoria RAM en {{ "{:,}".format(ns_carga) }} nanosegundos.</div>
 
-{% macro tabla(filas) %}
+{% macro tabla(filas, numerar=False) %}
 <div class="wrap"><table>
-<tr>{% for c in columnas %}<th>{{ c }}</th>{% endfor %}</tr>
-{% for f in filas %}<tr>{% for v in f %}<td>{{ v }}</td>{% endfor %}</tr>{% endfor %}
+<tr>{% if numerar %}<th>#</th>{% endif %}{% for c in columnas %}<th>{{ c }}</th>{% endfor %}</tr>
+{% for f in filas %}<tr>{% if numerar %}<td><b>{{ loop.index }}</b></td>{% endif %}{% for v in f %}<td>{{ v }}</td>{% endfor %}</tr>{% endfor %}
 </table></div>
 {% endmacro %}
 
-<h2>Registros cargados</h2>
+<h2 id="registros">Registros cargados</h2>
 <form method="post" action="{{ url_for('alternar_carga') }}">
  <button>{{ 'Ocultar' if ver_carga else 'Mostrar' }} primeros 30 y últimos 30</button></form>
 {% if ver_carga %}
-<div class="cols">
- <div><small>Primeros 30</small>{{ tabla(primeros) }}</div>
- <div><small>Últimos 30</small>{{ tabla(ultimos) }}</div>
+<div class="bloque">
+ <div class="bloque-t"><span class="chip">🔼 Primeros 30 registros</span>
+  <span class="rango">Registros 1 al 30 de {{ "{:,}".format(n_datos) }}</span></div>
+ {{ tabla(primeros, true) }}
+</div>
+<div class="separador">⋯</div>
+<div class="bloque">
+ <div class="bloque-t"><span class="chip">🔽 Últimos 30 registros</span>
+  <span class="rango">Registros {{ "{:,}".format(n_datos - 29) }} al {{ "{:,}".format(n_datos) }} de {{ "{:,}".format(n_datos) }}</span></div>
+ {{ tabla(ultimos, true) }}
 </div>
 {% endif %}
 
-<h2>Ordenamiento (disparador aleatorio)</h2>
+<h2 id="ordenamiento">Ordenamiento (disparador aleatorio)</h2>
 <form method="post" action="{{ url_for('reordenar') }}"><button>🔄 Volver a ordenar (nuevo sorteo aleatorio)</button></form>
 <div class="info">Campo clave sorteado: <b>{{ u.campo }} ({{ nombre_campo }})</b> · Método sorteado: <b>{{ u.metodo }}</b></div>
 <div class="ok">{{ msg_orden }} (guardado en bitacora_ordenacion.txt)</div>
-<div class="cols">
- <div><small>Primeros 30 ordenados</small>{{ tabla(ord_primeros) }}</div>
- <div><small>Últimos 30 ordenados</small>{{ tabla(ord_ultimos) }}</div>
+<form method="post" action="{{ url_for('alternar_orden') }}">
+ <button>{{ 'Ocultar' if ver_orden else 'Mostrar' }} primeros 30 y últimos 30 ordenados</button></form>
+{% if ver_orden %}
+<div class="bloque">
+ <div class="bloque-t"><span class="chip">🔼 Primeros 30 ordenados</span>
+  <span class="rango">Posiciones 1 al 30 de {{ "{:,}".format(n_datos) }}</span></div>
+ {{ tabla(ord_primeros, true) }}
 </div>
+<div class="separador">⋯</div>
+<div class="bloque">
+ <div class="bloque-t"><span class="chip">🔽 Últimos 30 ordenados</span>
+  <span class="rango">Posiciones {{ "{:,}".format(n_datos - 29) }} al {{ "{:,}".format(n_datos) }} de {{ "{:,}".format(n_datos) }}</span></div>
+ {{ tabla(ord_ultimos, true) }}
+</div>
+{% endif %}
 
-<h2>Búsqueda (disparador aleatorio)</h2>
+<h2 id="busqueda">Búsqueda (disparador aleatorio)</h2>
 <form method="post" action="{{ url_for('resortear') }}"><button>🔄 Nuevo sorteo de búsqueda</button></form>
 <div class="info">Tipo de búsqueda sorteado: <b>{{ busqueda }}</b></div>
 
@@ -205,7 +276,7 @@ def inicio():
         return render_template_string(
             PLANTILLA,
             columnas=alg.COLUMNAS, n_datos=len(datos), ns_carga=ST["ns_carga"],
-            ver_carga=ST["ver_carga"], primeros=datos[:30], ultimos=datos[-30:],
+            ver_carga=ST["ver_carga"], ver_orden=ST.get("ver_orden", False), primeros=datos[:30], ultimos=datos[-30:],
             u=u, nombre_campo=NOMBRES_CAMPO[u["campo"]], msg_orden=ST["msg_orden"],
             ord_primeros=ordenado[:30], ord_ultimos=ordenado[-30:],
             busqueda=ST["busqueda"], campo_sel=ST.get("campo_sel", 0),
@@ -219,21 +290,28 @@ def inicio():
 def alternar_carga():
     with LOCK:
         ST["ver_carga"] = not ST["ver_carga"]
-    return redirect(url_for("inicio"))
+    return redirect(url_for("inicio", _anchor="registros"))
+
+
+@app.post("/alternar_orden")
+def alternar_orden():
+    with LOCK:
+        ST["ver_orden"] = not ST.get("ver_orden", False)
+    return redirect(url_for("inicio", _anchor="ordenamiento"))
 
 
 @app.post("/reordenar")
 def reordenar():
     with LOCK:
         nueva_ejecucion()
-    return redirect(url_for("inicio"))
+    return redirect(url_for("inicio", _anchor="ordenamiento"))
 
 
 @app.post("/resortear")
 def resortear():
     with LOCK:
         sortear_busqueda()
-    return redirect(url_for("inicio"))
+    return redirect(url_for("inicio", _anchor="busqueda"))
 
 
 @app.post("/buscar")
@@ -243,7 +321,7 @@ def buscar():
         k = alg.CAMPOS_CLAVE[u["campo"]]
         dato = request.form.get("dato", "").strip()
         if not dato:
-            return redirect(url_for("inicio"))
+            return redirect(url_for("inicio", _anchor="busqueda"))
         if ST["busqueda"] == "Binaria":
             col = k
         else:
@@ -265,7 +343,7 @@ def buscar():
         except ValueError:
             ST["error"] = "El dato no tiene el formato del campo (se esperaba un número)."
             ST["resultado"] = None
-            return redirect(url_for("inicio"))
+            return redirect(url_for("inicio", _anchor="busqueda"))
 
         if ST["busqueda"] == "Binaria":
             enc, filas, ns, comp = alg.busqueda_binaria(ST["ordenado"], k, valor)
@@ -283,7 +361,7 @@ def buscar():
             filas_txt=", ".join(str(f) for f in filas[:100]),
             tabla=enc[:100],
         )
-    return redirect(url_for("inicio"))
+    return redirect(url_for("inicio", _anchor="busqueda"))
 
 
 @app.post("/eliminar")
