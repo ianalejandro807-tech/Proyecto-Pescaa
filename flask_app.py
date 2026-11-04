@@ -2,23 +2,64 @@
 
 Usa el mismo algoritmos.py de la versión Streamlit (sin cambios).
 Archivos en la misma carpeta: flask_app.py, algoritmos.py y 15000.xlsx
+
+Cada visitante (navegador) recibe una cookie "sid" y tiene su propio estado:
+sus propios datos en RAM, historial, sorteos, bitácoras y archivos generados.
+Nadie ve ni modifica lo de los demás.
 """
 import random
+import re
+import shutil
 import threading
+import time
+import uuid
 from collections import Counter
 from pathlib import Path
 
-from flask import Flask, abort, redirect, render_template_string, request, send_from_directory, url_for
+from flask import (Flask, abort, g, redirect, render_template_string, request,
+                   send_from_directory, url_for)
 
 import algoritmos as alg
 
 CARPETA = Path(__file__).resolve().parent
+CARPETA_USUARIOS = CARPETA / "usuarios"  # una subcarpeta por visitante
 RUTA_EXCEL = CARPETA / "15000.xlsx"
 NOMBRES_CAMPO = {1: "id_embarcacion", 2: "toneladas_capturadas", 3: "fecha_arribo"}
 
+VIDA_SESION = 2 * 3600  # segundos sin actividad antes de borrar la sesión
+SID_RE = re.compile(r"^[0-9a-f]{32}$")
+
 app = Flask(__name__)
-LOCK = threading.RLock()
-ST = {}  # estado en memoria (equivale al session_state de Streamlit)
+SESIONES = {}  # sid -> {"st": dict, "lock": RLock, "uso": timestamp}
+SESIONES_LOCK = threading.Lock()
+
+
+class _Estado:
+    """Proxy: ST[...] apunta siempre al estado del visitante de la petición actual."""
+
+    def __getitem__(self, k):
+        return g.st[k]
+
+    def __setitem__(self, k, v):
+        g.st[k] = v
+
+    def __contains__(self, k):
+        return k in g.st
+
+    def __bool__(self):
+        return bool(g.st)
+
+    def get(self, k, d=None):
+        return g.st.get(k, d)
+
+    def clear(self):
+        g.st.clear()
+
+    def update(self, *a, **kw):
+        g.st.update(*a, **kw)
+
+
+ST = _Estado()
 
 
 # ------------------------------------------------------------ lógica
@@ -38,9 +79,9 @@ def nueva_ejecucion():
     ST["ordenado"] = ordenado
     ST["ultimo"] = dict(campo=campo, metodo=metodo, ns=ns, comp=comp, mov=mov)
     ST["msg_orden"] = alg.mensaje_ordenacion(len(ST["datos"]), nombre, metodo, ns, comp, mov)
-    alg.guardar_bitacora_ordenacion(CARPETA, ST["msg_orden"])
+    alg.guardar_bitacora_ordenacion(g.carpeta, ST["msg_orden"])
     if not ST["historial"]:  # 1ª ejecución: guardar los 15,000 registros ordenados
-        alg.guardar_registros_ordenados(CARPETA, ordenado, nombre)
+        alg.guardar_registros_ordenados(g.carpeta, ordenado, nombre)
     ST["historial"].append(
         {"n": len(ST["historial"]) + 1, "campo": campo, "nombre": nombre,
          "metodo": metodo, "ns": ns}
@@ -56,15 +97,68 @@ def iniciar():
     datos, ns_carga = alg.cargar_excel(RUTA_EXCEL)
     ST.clear()
     ST.update(datos=datos, ns_carga=ns_carga, historial=[], ver_carga=False, ver_orden=False,
-              resultado=None, error=None)
+              resultado=None, error=None, _mostrar=True)
     nueva_ejecucion()
 
 
+def reiniciar_total():
+    """Borra archivos generados del visitante y recarga todo desde cero
+    (lo usan tanto el botón Eliminar como el recargar la página)."""
+    for nombre in (alg.BITACORA_ORDENACION, alg.BITACORA_BUSQUEDA, alg.REGISTROS_ORDENADOS):
+        ruta = g.carpeta / nombre
+        if ruta.exists():
+            ruta.unlink()
+    iniciar()
+
+
+# ------------------------------------------------------------ sesiones por visitante
+def limpiar_sesiones():
+    """Elimina sesiones inactivas (memoria y carpeta de archivos)."""
+    ahora = time.time()
+    with SESIONES_LOCK:
+        viejos = [s for s, v in SESIONES.items() if ahora - v["uso"] > VIDA_SESION]
+        for s in viejos:
+            SESIONES.pop(s, None)
+    for s in viejos:
+        shutil.rmtree(CARPETA_USUARIOS / s, ignore_errors=True)
+
+
 @app.before_request
-def asegurar_datos():
-    with LOCK:
-        if not ST:
+def preparar_sesion():
+    limpiar_sesiones()
+    sid = request.cookies.get("sid", "")
+    g.nuevo_cookie = False
+    if not SID_RE.match(sid):  # sin cookie o inválida (evita rutas maliciosas)
+        sid = uuid.uuid4().hex
+        g.nuevo_cookie = True
+    with SESIONES_LOCK:
+        s = SESIONES.get(sid)
+        if s is None:
+            s = {"st": {}, "lock": threading.RLock(), "uso": 0}
+            SESIONES[sid] = s
+        s["uso"] = time.time()
+    g.sid = sid
+    g.st = s["st"]
+    g.lock = s["lock"]
+    g.carpeta = CARPETA_USUARIOS / sid
+    with g.lock:
+        if not g.st:  # visitante nuevo: carpeta limpia y carga propia
+            shutil.rmtree(g.carpeta, ignore_errors=True)
+            g.carpeta.mkdir(parents=True, exist_ok=True)
             iniciar()
+
+
+@app.after_request
+def poner_cookie(resp):
+    # Tras una acción (POST) la redirección a "/" debe mostrar el estado tal cual;
+    # cualquier otra visita a "/" (recargar con F5, abrir el link) reinicia los datos.
+    if request.method == "POST" and g.get("st") is not None:
+        with g.lock:
+            g.st["_mostrar"] = True
+    if g.get("nuevo_cookie"):
+        resp.set_cookie("sid", g.sid, max_age=7 * 86400, httponly=True,
+                        samesite="Lax", secure=request.is_secure)
+    return resp
 
 
 # ------------------------------------------------------------ plantilla
@@ -266,12 +360,15 @@ de cada algoritmo en nanosegundos.</p>
 # ------------------------------------------------------------ rutas
 @app.get("/")
 def inicio():
-    with LOCK:
+    with g.lock:
+        if not ST.get("_mostrar"):  # recarga del navegador: reiniciar datos
+            reiniciar_total()
+        ST["_mostrar"] = False
         datos, ordenado, u = ST["datos"], ST["ordenado"], ST["ultimo"]
         conteo = Counter(h["metodo"] for h in ST["historial"])
         todos = sorted({m for ms in alg.METODOS.values() for m in ms})
         alfa = max(conteo.items(), key=lambda x: x[1])
-        archivos = [(n, (CARPETA / n).exists()) for n in
+        archivos = [(n, (g.carpeta / n).exists()) for n in
                     (alg.BITACORA_ORDENACION, alg.BITACORA_BUSQUEDA, alg.REGISTROS_ORDENADOS)]
         return render_template_string(
             PLANTILLA,
@@ -288,35 +385,35 @@ def inicio():
 
 @app.post("/alternar")
 def alternar_carga():
-    with LOCK:
+    with g.lock:
         ST["ver_carga"] = not ST["ver_carga"]
     return redirect(url_for("inicio", _anchor="registros"))
 
 
 @app.post("/alternar_orden")
 def alternar_orden():
-    with LOCK:
+    with g.lock:
         ST["ver_orden"] = not ST.get("ver_orden", False)
     return redirect(url_for("inicio", _anchor="ordenamiento"))
 
 
 @app.post("/reordenar")
 def reordenar():
-    with LOCK:
+    with g.lock:
         nueva_ejecucion()
     return redirect(url_for("inicio", _anchor="ordenamiento"))
 
 
 @app.post("/resortear")
 def resortear():
-    with LOCK:
+    with g.lock:
         sortear_busqueda()
     return redirect(url_for("inicio", _anchor="busqueda"))
 
 
 @app.post("/buscar")
 def buscar():
-    with LOCK:
+    with g.lock:
         datos, u = ST["datos"], ST["ultimo"]
         k = alg.CAMPOS_CLAVE[u["campo"]]
         dato = request.form.get("dato", "").strip()
@@ -352,7 +449,7 @@ def buscar():
             enc, filas, ns, comp = alg.busqueda_lineal(datos, col, valor)
             metodo_b = "Búsqueda Lineal"
         msg = alg.mensaje_busqueda(len(datos), campo_buscado, metodo_b, ns, comp)
-        alg.guardar_bitacora_busqueda(CARPETA, msg)
+        alg.guardar_bitacora_busqueda(g.carpeta, msg)
         ST["error"] = None
         ST["resultado"] = dict(
             msg=msg, dato=dato, campo=campo_buscado, n=len(enc),
@@ -366,22 +463,18 @@ def buscar():
 
 @app.post("/eliminar")
 def eliminar():
-    """Borra bitácoras y registros ordenados, y recarga todo desde cero."""
-    with LOCK:
-        for nombre in (alg.BITACORA_ORDENACION, alg.BITACORA_BUSQUEDA, alg.REGISTROS_ORDENADOS):
-            ruta = CARPETA / nombre
-            if ruta.exists():
-                ruta.unlink()
-        iniciar()
+    """Borra bitácoras y registros ordenados DE ESTE VISITANTE y recarga todo desde cero."""
+    with g.lock:
+        reiniciar_total()
     return redirect(url_for("inicio"))
 
 
 @app.get("/descargar/<nombre>")
 def descargar(nombre):
     permitidos = {alg.BITACORA_ORDENACION, alg.BITACORA_BUSQUEDA, alg.REGISTROS_ORDENADOS}
-    if nombre not in permitidos or not (CARPETA / nombre).exists():
+    if nombre not in permitidos or not (g.carpeta / nombre).exists():
         abort(404)
-    return send_from_directory(CARPETA, nombre, as_attachment=True)
+    return send_from_directory(g.carpeta, nombre, as_attachment=True)
 
 
 if __name__ == "__main__":  # prueba local: python flask_app.py
