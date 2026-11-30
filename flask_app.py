@@ -1225,6 +1225,55 @@ CSS_BASE = """
  .separador{text-align:center;letter-spacing:.8em;opacity:.35;font-size:1.1rem;margin:8px 0}
  .filtro-input{width:100%;margin-bottom:8px;padding:8px 12px;border:1px solid var(--borde);border-radius:9px;background:var(--panel);color:var(--texto);font-size:.9rem}
  code{background:var(--fila);padding:2px 6px;border-radius:5px;font-family:monospace;color:var(--acento);font-weight:600}
+
+ .menu-movil-btn{display:inline-flex;width:40px;height:40px;padding:0;font-size:1.2rem;border-radius:11px;justify-content:center;align-items:center;flex-shrink:0;margin-right:10px}
+ .sidebar{transition:transform .25s ease}
+ .app-shell{transition:margin-left .25s ease}
+ body.sidebar-oculta .sidebar{transform:translateX(-105%)}
+ body.sidebar-oculta .app-shell{margin-left:0}
+
+ @media (min-width: 761px){
+  body.sidebar-oculta.sidebar-peek .sidebar{transform:translateX(0);box-shadow:0 0 30px rgba(0,0,0,.5)}
+ }
+
+ @media (max-width: 760px) {
+  .menu-movil-btn{width:42px;height:42px;font-size:1.3rem}
+  .topbar{position:fixed;height:64px;padding:0 10px;gap:8px}
+  .topbar-izq .topbar-sep,.topbar-der .topbar-sep,.topbar-pildora{display:none}
+  .logo-box{width:38px;height:38px;border-radius:10px}
+  .topbar-titulo{font-size:.95rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin:0}
+  .topbar-centro{padding:0 6px;min-width:0}
+  .perfil-trigger{padding:4px 6px;font-size:.75rem;gap:4px}
+  .perfil-trigger > span:nth-child(2){display:none}
+  .perfil-avatar{width:30px;height:30px}
+  .perfil-dropdown{right:-4px;min-width:200px}
+
+  .sidebar{position:fixed;top:64px;left:0;bottom:0;width:250px;transform:translateX(-105%);
+           transition:transform .25s ease;z-index:1100;box-shadow:0 0 30px rgba(0,0,0,.5)}
+  body.menu-abierto .sidebar{transform:translateX(0)}
+  body.menu-abierto::after{content:"";position:fixed;inset:64px 0 0 0;background:rgba(2,6,23,.55);z-index:1050}
+
+  .app-shell{margin:64px 0 0 0;min-height:calc(100vh - 64px)}
+  main{padding:8px 6px 14px}
+  .tarjeta-seccion,.intro-card{padding:10px}
+  .intro-grid{grid-template-columns:1fr;gap:12px}
+  .intro-titulo{font-size:1.35rem}
+  .intro-visual-col svg{width:200px;height:auto}
+  .resumen-grid{grid-template-columns:1fr 1fr;gap:6px}
+  .metricas-compactas{grid-template-columns:1fr 1fr}
+  h2{font-size:1.05rem}
+  .bloque{padding:8px;margin:8px 0}
+  .wrap{max-height:420px}
+  table{font-size:.78rem}
+  th,td{padding:6px 7px}
+  .bloque-t{flex-direction:column;align-items:flex-start}
+  main form{display:flex;flex-wrap:wrap;gap:8px;align-items:center;max-width:100%}
+  main select,main input[type=text],main input[type=number],main input[type=password],main input[type=file]{min-width:0;max-width:100%;width:100%}
+  input.num-custom{width:110px}
+  button,.btn{font-size:.82rem;padding:7px 11px}
+  .tabla-toolbar{float:none;margin:6px 4px}
+  .info,.ok,.warn,.err{font-size:.82rem}
+ }
 </style>
 <script>
  (function(){var t='streamlit';try{t=localStorage.getItem('tema')||'streamlit';}catch(e){}
@@ -1248,6 +1297,13 @@ CSS_BASE = """
   if (box) box.remove();
   fetch('/limpiar_error_carga', { method: 'POST', credentials: 'same-origin' }).catch(function(){});
  }
+ function toggleMenuLateral(){
+  if (window.innerWidth <= 760) {
+   document.body.classList.toggle('menu-abierto');
+  } else {
+   document.body.classList.toggle('sidebar-oculta');
+  }
+ }
  function toggleMuestraCustom(sel){
   var form = sel.closest('form');
   var cont = form ? form.querySelector('.custom-muestra-wrap') : null;
@@ -1268,10 +1324,50 @@ CSS_BASE = """
    if (esOrden || esCarga || esBusqueda) form.requestSubmit();
   }
  }
- document.addEventListener('click', function(){
+ document.addEventListener('click', function(e){
   var w=document.getElementById('perfil-wrap'); if(w) w.classList.remove('abierto');
+  if (e.target && e.target.closest && e.target.closest('.sidebar .nav-btn')) {
+   document.body.classList.remove('menu-abierto');
+  }
+  if (e.target === document.body && document.body.classList.contains('menu-abierto')) {
+   document.body.classList.remove('menu-abierto');
+  }
  });
- document.addEventListener('DOMContentLoaded', marcar);
+ document.addEventListener('DOMContentLoaded', function(){
+  marcar();
+  document.body.classList.remove('menu-abierto');
+  if (window.innerWidth > 760) document.body.classList.remove('sidebar-oculta');
+ });
+
+ (function(){
+  var BORDE = 14;
+  var MARGEN = 24;
+  function enMovil(){ return window.innerWidth <= 760; }
+  function dentroBarra(x, y){
+   var s = document.querySelector('.sidebar');
+   if (!s) return false;
+   var r = s.getBoundingClientRect();
+   return x >= r.left - MARGEN && x <= r.right + MARGEN && y >= r.top - MARGEN && y <= r.bottom;
+  }
+  function quitarPeek(){
+   document.body.classList.remove('sidebar-peek');
+  }
+  document.addEventListener('mousemove', function(e){
+   var body = document.body;
+   if (enMovil() || !body.classList.contains('sidebar-oculta')) {
+    quitarPeek();
+    return;
+   }
+   if (!body.classList.contains('sidebar-peek')) {
+    if (e.clientX <= BORDE && e.clientY > 82) body.classList.add('sidebar-peek');
+    return;
+   }
+   if (!dentroBarra(e.clientX, e.clientY)) quitarPeek();
+  });
+  document.addEventListener('mouseout', function(e){
+   if (!e.relatedTarget) quitarPeek();
+  });
+ })();
 </script>
 """
 
@@ -1693,6 +1789,7 @@ PLANTILLA = """<!doctype html>
 <header class="topbar">
  <div class="topbar-izq">
   <div class="logo-box" title="Captura Marítima y Registro Pesquero">""" + SVG_PECES + """</div>
+  <button type="button" class="menu-movil-btn" aria-label="Mostrar u ocultar menú" title="Mostrar / ocultar menú" onclick="toggleMenuLateral()">☰</button>
   <div class="topbar-sep"></div>
  </div>
 
@@ -2349,11 +2446,13 @@ PLANTILLA = """<!doctype html>
      <div class="info-box-head"><span>📚 Referencias Bibliográficas en Formato APA (7.ª ed.)</span></div>
      <div class="info-box-body">
       <ul class="check-list">
-       <li><span class="check-icon">1</span><span>Cormen, T. H., Leiserson, C. E., Rivest, R. L., &amp; Stein, C. (2022). <i>Introduction to algorithms</i> (4.ª ed.). MIT Press.</span></li>
-       <li><span class="check-icon">2</span><span>Knuth, D. E. (1998). <i>The art of computer programming: Vol. 3. Sorting and searching</i> (2.ª ed.). Addison-Wesley.</span></li>
-       <li><span class="check-icon">3</span><span>Sedgewick, R., &amp; Wayne, K. (2011). <i>Algorithms</i> (4.ª ed.). Addison-Wesley.</span></li>
-       <li><span class="check-icon">4</span><span>Comisión Nacional de Acuacultura y Pesca [CONAPESCA]. (2024). <i>Anuario estadístico de acuacultura y pesca: Avisos de arribo y producción pesquera ribereña y de alta mar</i>. SADER.</span></li>
-       <li><span class="check-icon">5</span><span>Instituto Mexicano de Investigación en Pesca y Acuacultura Sustentables [INAPESCA] &amp; Secretaría de Marina [SEMAR]. (2024). <i>Carta Nacional Pesquera y Registro Público Marítimo Nacional</i>. Gobierno de México.</span></li>
+       <li><span class="check-icon">1</span><span>Comisión Nacional de Acuacultura y Pesca. (2024). <i>Anuario estadístico de acuacultura y pesca 2024</i>. Secretaría de Agricultura y Desarrollo Rural. www.gob.mx</span></li>
+       <li><span class="check-icon">2</span><span>Cormen, T. H., Leiserson, C. E., Rivest, R. L., y Stein, C. (2022). <i>Introduction to algorithms</i> (4.ª ed.). MIT Press.</span></li>
+       <li><span class="check-icon">3</span><span>Gobierno de México. (s. f.). <i>Datos Abiertos México: Catálogo de datos abiertos del Gobierno Federal</i>. datos.gob.mx</span></li>
+       <li><span class="check-icon">4</span><span>Instituto Mexicano de Investigación en Pesca y Acuacultura Sustentables. (2025). <i>Carta Nacional Pesquera</i>. Diario Oficial de la Federación; Secretaría de Agricultura y Desarrollo Rural.</span></li>
+       <li><span class="check-icon">5</span><span>Knuth, D. E. (1998). <i>The art of computer programming: Vol. 3. Sorting and searching</i> (2.ª ed.). Addison-Wesley.</span></li>
+       <li><span class="check-icon">6</span><span>Sedgewick, R., y Wayne, K. (2011). <i>Algorithms</i> (4.ª ed.). Addison-Wesley.</span></li>
+       <li><span class="check-icon">7</span><span>Servicio de Información Agroalimentaria y Pesquera. (s. f.). <i>Portal oficial del Servicio de Información Agroalimentaria y Pesquera</i>. Secretaría de Agricultura y Desarrollo Rural. www.gob.mx</span></li>
       </ul>
      </div>
     </div>
@@ -3672,6 +3771,7 @@ ADMIN = """<!doctype html>
 <header class="topbar">
  <div class="topbar-izq">
   <div class="logo-box" title="Captura Marítima y Registro Pesquero">""" + SVG_PECES + """</div>
+  <button type="button" class="menu-movil-btn" aria-label="Mostrar u ocultar menú" title="Mostrar / ocultar menú" onclick="toggleMenuLateral()">☰</button>
   <div class="topbar-sep"></div>
  </div>
 
