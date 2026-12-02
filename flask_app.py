@@ -3493,13 +3493,13 @@ AUTH = """<!doctype html>
   animation-delay:-34s;
  }
  .barco-turno.b4{
-  bottom:10px;
+  bottom:-4px;
   animation-delay:-51s;
  }
  .barco-cuerpo{
   transform-box:fill-box;
   transform-origin:center bottom;
-  animation:seguirOleajeBarco 7.2s ease-in-out infinite;
+  animation:seguirOleajeBarco 7.5s ease-in-out infinite;
  }
 
  .especies-capa{
@@ -3582,31 +3582,39 @@ AUTH = """<!doctype html>
 
  .ola-capa{
   position:absolute;
-  left:-12%;
-  right:-12%;
+  left:-25%;
+  width:150%;
   bottom:0;
-  height:clamp(190px, 43vh, 360px);
   pointer-events:none;
+  will-change:transform;
  }
  .ola-svg{
-  width:124%;
+  width:100%;
   height:100%;
   display:block;
  }
- /* Franja de agua más profunda, detrás de la ola clara */
- .ola-1{
-  bottom:-30px;
-  z-index:2;
-  height:clamp(170px, 35vh, 300px);
-  animation:moverOlaA 12s ease-in-out infinite;
-  opacity:0.90;
+ /* Capa trasera profunda: ondas lentas y amplias */
+ .ola-0{
+  bottom:-26px;
+  z-index:1;
+  height:clamp(185px, 39vh, 330px);
+  animation:oleajeFondo 12s ease-in-out infinite;
+  opacity:0.78;
  }
- /* Ola frontal en azul turquesa brillante */
+ /* Capa intermedia: ondas de media altura en sentido opuesto */
+ .ola-1{
+  bottom:-20px;
+  z-index:2;
+  height:clamp(175px, 36vh, 305px);
+  animation:oleajeMedio 9.0s ease-in-out infinite;
+  opacity:0.94;
+ }
+ /* Capa frontal brillante: crestas dinámicas que suben y bajan con fuerza */
  .ola-2{
   bottom:-24px;
   z-index:3;
-  height:clamp(155px, 31vh, 270px);
-  animation:moverOlaB 15s ease-in-out infinite;
+  height:clamp(160px, 32vh, 275px);
+  animation:oleajeFrente 7.4s ease-in-out infinite;
   opacity:1;
  }
  @keyframes caminarSuave{
@@ -3655,11 +3663,10 @@ AUTH = """<!doctype html>
   100%{left:calc(100% + 240px);opacity:0}
  }
  @keyframes seguirOleajeBarco{
-  0%{transform:translateY(1px) rotate(-1.6deg)}
-  30%{transform:translateY(-3.2px) rotate(1.0deg)}
-  55%{transform:translateY(0px) rotate(1.6deg)}
-  80%{transform:translateY(-2.5px) rotate(-1.0deg)}
-  100%{transform:translateY(1px) rotate(-1.6deg)}
+  0%,100%{transform:translateY(5px) rotate(-2.6deg)}
+  25%{transform:translateY(-8px) rotate(1.8deg)}
+  50%{transform:translateY(4px) rotate(2.5deg)}
+  75%{transform:translateY(-7px) rotate(-1.6deg)}
  }
  @keyframes nadarDerecha{
   0%{transform:translateX(-40px) translateY(0px)}
@@ -3702,29 +3709,23 @@ AUTH = """<!doctype html>
   0%,100%{opacity:.95;transform:scale(1)}
   50%{opacity:.6;transform:scale(1.12)}
  }
- @keyframes moverOlaA{
-@keyframes moverOlaA{
-  0%,100%{
-    transform:translateX(0) translateY(0);
-  }
-  50%{
-    transform:translateX(-1.5%) translateY(-3px);
-  }
-}
-
-@keyframes moverOlaB{
-  0%,100%{
-    transform:translateX(0) translateY(0);
-  }
-  50%{
-    transform:translateX(1.5%) translateY(3px);
-  }
-}  0%,100%{transform:translateX(0%) translateY(0px)}
-  50%{transform:translateX(-4.5%) translateY(-6px)}
+ @keyframes oleajeFondo{
+  0%,100%{transform:translate3d(0%, 4px, 0) scaleY(1.04)}
+  25%{transform:translate3d(-4.5%, -14px, 0) scaleY(0.95)}
+  50%{transform:translate3d(-8%, 8px, 0) scaleY(1.06)}
+  75%{transform:translate3d(-3.5%, -12px, 0) scaleY(0.96)}
  }
- @keyframes moverOlaB{
-  0%,100%{transform:translateX(-4%) translateY(4px)}
-  50%{transform:translateX(4%) translateY(-5px)}
+ @keyframes oleajeMedio{
+  0%,100%{transform:translate3d(-7%, -10px, 0) scaleY(0.96)}
+  30%{transform:translate3d(-2%, 12px, 0) scaleY(1.07)}
+  60%{transform:translate3d(4%, -15px, 0) scaleY(0.94)}
+  85%{transform:translate3d(-1%, 6px, 0) scaleY(1.03)}
+ }
+ @keyframes oleajeFrente{
+  0%,100%{transform:translate3d(0%, 10px, 0) scaleY(1.05)}
+  25%{transform:translate3d(5%, -16px, 0) scaleY(0.93)}
+  50%{transform:translate3d(9%, 9px, 0) scaleY(1.06)}
+  75%{transform:translate3d(4%, -13px, 0) scaleY(0.95)}
  }
 
  /* === TARJETA AUTH ALINEADA A LA INTERFAZ === */
@@ -3852,10 +3853,15 @@ AUTH = """<!doctype html>
  .auth-fila-opciones{
   display:flex;
   justify-content:space-between;
-  align-items:center;
+  align-items:flex-start;
   gap:10px;
   margin:2px 0 18px;
   font-size:.84rem;
+ }
+ .auth-checks-col{
+  display:flex;
+  flex-direction:column;
+  gap:8px;
  }
  .auth-check-mostrar{
   display:inline-flex;
@@ -4106,57 +4112,52 @@ AUTH = """<!doctype html>
    <svg class="barco-cuerpo" width="196" height="96" viewBox="0 0 210 98" fill="none">
     <path d="M14 62H188L165 86H37L14 62Z" fill="var(--acento)" stroke="#e0f2fe" stroke-width="1.4"/>
     <path d="M22 62H180L174 69H28L22 62Z" fill="#ffffff" opacity=".28"/>
-    <rect x="52" y="67" width="46" height="11.5" rx="2.5" fill="#0f172a" stroke="#ffffff" stroke-opacity=".55" stroke-width="1"/>
-    <text x="75" y="75" fill="#ffffff" font-size="6.4" font-weight="800" letter-spacing="0.4" text-anchor="middle">REG-04</text>
-    <rect x="68" y="38" width="56" height="24" rx="4" fill="var(--panel)" stroke="var(--acento-2)" stroke-width="2.5"/>
-    <rect x="82" y="22" width="24" height="16" rx="3" fill="var(--acento-2)"/>
-    <circle cx="94" cy="30" r="3.5" fill="#fde047"/>
-    <line x1="138" y1="62" x2="138" y2="11" stroke="var(--titulo)" stroke-width="3"/>
-    <line x1="122" y1="25" x2="154" y2="25" stroke="var(--titulo)" stroke-width="2.5"/>
-    <circle cx="138" cy="9" r="3.5" fill="#34d399"/>
+    <rect x="56" y="42" width="54" height="20" rx="4" fill="#f8fafc" stroke="#94a3b8" stroke-width="1.2"/>
+    <rect x="65" y="47" width="11" height="8" rx="1.5" fill="#0ea5e9"/>
+    <rect x="81" y="47" width="11" height="8" rx="1.5" fill="#0ea5e9"/>
+    <rect x="97" y="47" width="9" height="8" rx="1.5" fill="#0ea5e9"/>
+    <rect x="115" y="46" width="13" height="16" rx="2" fill="#f97316"/>
+    <rect x="114" y="44" width="15" height="3.5" rx="1" fill="#1e293b"/>
+    <line x1="150" y1="62" x2="150" y2="18" stroke="#f8fafc" stroke-width="3.2"/>
+    <line x1="150" y1="22" x2="184" y2="45" stroke="#fde047" stroke-width="2.6"/>
+    <path d="M153 26L180 45L153 56Z" fill="#38bdf8" opacity=".42" stroke="#bae6fd" stroke-width="1"/>
+    <circle cx="150" cy="16" r="3.5" fill="#fde047"/>
    </svg>
   </div>
 
   <div class="barco-turno b2">
-   <svg class="barco-cuerpo" width="176" height="86" viewBox="0 0 180 88" fill="none">
-    <path d="M12 56H164L144 78H32L12 56Z" fill="#f59e0b" stroke="#fef3c7" stroke-width="1.4"/>
-    <path d="M18 56H158L152 62H24L18 56Z" fill="#ffffff" opacity=".28"/>
-    <rect x="44" y="61" width="44" height="10.5" rx="2.5" fill="#0f172a" stroke="#ffffff" stroke-opacity=".55" stroke-width="1"/>
-    <text x="66" y="68.5" fill="#fde047" font-size="6.1" font-weight="800" letter-spacing="0.4" text-anchor="middle">PES-19</text>
-    <rect x="58" y="34" width="46" height="22" rx="4" fill="#1e293b" stroke="#f59e0b" stroke-width="2.2"/>
-    <rect x="70" y="20" width="22" height="14" rx="2.5" fill="#d97706"/>
-    <circle cx="81" cy="27" r="3" fill="#fef08a"/>
-    <line x1="118" y1="56" x2="118" y2="12" stroke="#f8fafc" stroke-width="2.8"/>
-    <path d="M118 14L142 32H118V14Z" fill="#38bdf8" opacity=".88"/>
-    <circle cx="118" cy="10" r="3.2" fill="#34d399"/>
+   <svg class="barco-cuerpo" width="180" height="88" viewBox="0 0 180 88" fill="none">
+    <path d="M10 56H164L144 76H30L10 56Z" fill="#0284c7" stroke="#bae6fd" stroke-width="1.4"/>
+    <rect x="46" y="38" width="46" height="18" rx="4" fill="#e2e8f0"/>
+    <rect x="55" y="42" width="10" height="7" rx="1.5" fill="#0369a1"/>
+    <rect x="70" y="42" width="10" height="7" rx="1.5" fill="#0369a1"/>
+    <rect x="104" y="41" width="11" height="15" rx="2" fill="#10b981"/>
+    <line x1="132" y1="56" x2="132" y2="17" stroke="#f8fafc" stroke-width="3"/>
+    <line x1="132" y1="21" x2="160" y2="41" stroke="#38bdf8" stroke-width="2.4"/>
+    <circle cx="132" cy="15" r="3.2" fill="#34d399"/>
    </svg>
   </div>
 
   <div class="barco-turno b3">
-   <svg class="barco-cuerpo" width="166" height="82" viewBox="0 0 165 82" fill="none">
-    <path d="M10 52H150L132 72H28L10 52Z" fill="#10b981" stroke="#d1fae5" stroke-width="1.4"/>
-    <path d="M16 52H144L138 58H22L16 52Z" fill="#ffffff" opacity=".28"/>
-    <rect x="38" y="56.5" width="42" height="10" rx="2.5" fill="#0f172a" stroke="#ffffff" stroke-opacity=".55" stroke-width="1"/>
-    <text x="59" y="63.8" fill="#6ee7b7" font-size="6.0" font-weight="800" letter-spacing="0.4" text-anchor="middle">RIB-08</text>
-    <rect x="52" y="32" width="42" height="20" rx="3.5" fill="#0f172a" stroke="#10b981" stroke-width="2"/>
-    <rect x="62" y="19" width="20" height="13" rx="2" fill="#059669"/>
-    <circle cx="72" cy="25.5" r="2.8" fill="#fde047"/>
-    <line x1="106" y1="52" x2="106" y2="12" stroke="#f8fafc" stroke-width="2.6"/>
-    <line x1="94" y1="24" x2="118" y2="24" stroke="#f8fafc" stroke-width="2.2"/>
-    <circle cx="106" cy="10" r="3" fill="#38bdf8"/>
+   <svg class="barco-cuerpo" width="174" height="84" viewBox="0 0 170 82" fill="none">
+    <path d="M12 52H154L137 70H28L12 52Z" fill="#f59e0b" stroke="#fef3c7" stroke-width="1.4"/>
+    <rect x="44" y="36" width="42" height="16" rx="3.5" fill="#ffffff"/>
+    <rect x="52" y="40" width="9" height="6" rx="1" fill="#0284c7"/>
+    <rect x="66" y="40" width="9" height="6" rx="1" fill="#0284c7"/>
+    <rect x="94" y="38" width="10" height="14" rx="2" fill="#ef4444"/>
+    <line x1="122" y1="52" x2="122" y2="16" stroke="#f8fafc" stroke-width="2.8"/>
+    <line x1="122" y1="20" x2="148" y2="38" stroke="#fde047" stroke-width="2.3"/>
    </svg>
   </div>
 
   <div class="barco-turno b4">
-   <svg class="barco-cuerpo" width="138" height="68" viewBox="0 0 124 62" fill="none">
-    <path d="M8 40H112L98 55H22L8 40Z" fill="#e11d48" stroke="#ffe4e6" stroke-width="1.3"/>
-    <path d="M14 40H106L102 45H18L14 40Z" fill="#ffffff" opacity=".28"/>
-    <rect x="30" y="44" width="38" height="8.5" rx="2" fill="#0f172a" stroke="#ffffff" stroke-opacity=".55" stroke-width="0.9"/>
-    <text x="49" y="50.2" fill="#fda4af" font-size="5.6" font-weight="800" letter-spacing="0.3" text-anchor="middle">LAN-12</text>
-    <rect x="40" y="25" width="32" height="15" rx="3" fill="#f8fafc" stroke="#be123c" stroke-width="1.8"/>
-    <rect x="49" y="16" width="14" height="9" rx="2" fill="#fb7185"/>
-    <line x1="80" y1="40" x2="80" y2="12" stroke="#f8fafc" stroke-width="2.2"/>
-    <circle cx="80" cy="10" r="2.6" fill="#fde047"/>
+   <svg class="barco-cuerpo" width="164" height="80" viewBox="0 0 160 78" fill="none">
+    <path d="M10 48H146L130 66H26L10 48Z" fill="#14b8a6" stroke="#ccfbf1" stroke-width="1.4"/>
+    <rect x="42" y="33" width="40" height="15" rx="3.5" fill="#f8fafc"/>
+    <rect x="49" y="37" width="8" height="6" rx="1" fill="#0f766e"/>
+    <rect x="62" y="37" width="8" height="6" rx="1" fill="#0f766e"/>
+    <line x1="112" y1="48" x2="112" y2="15" stroke="#f8fafc" stroke-width="2.6"/>
+    <line x1="112" y1="19" x2="136" y2="36" stroke="#bae6fd" stroke-width="2.2"/>
    </svg>
   </div>
  </div>
@@ -4164,71 +4165,78 @@ AUTH = """<!doctype html>
  <div class="especies-capa">
   <div class="pez-pequeno p1">
    <svg class="pez-cuerpo" viewBox="0 0 64 36" fill="none">
-    <path d="M48 18C39 7 22 7 14 18C22 29 39 29 48 18Z" fill="#f59e0b"/>
-    <path d="M14 18L3 10V26L14 18Z" fill="#d97706"/>
-    <circle cx="40" cy="15.5" r="2" fill="#0f172a"/>
+    <path d="M46 18C38 8 22 8 14 18C22 28 38 28 46 18Z" fill="#fbbf24"/>
+    <path d="M14 18L4 10V26L14 18Z" fill="#f59e0b"/>
+    <circle cx="38" cy="16" r="1.9" fill="#0f172a"/>
    </svg>
   </div>
   <div class="pez-pequeno p2">
    <svg class="pez-cuerpo" viewBox="0 0 64 36" fill="none">
-    <path d="M48 18C39 7 22 7 14 18C22 29 39 29 48 18Z" fill="#38bdf8"/>
-    <path d="M14 18L3 10V26L14 18Z" fill="#0284c7"/>
-    <circle cx="40" cy="15.5" r="2" fill="#0f172a"/>
+    <path d="M48 18C39 9 23 9 14 18C23 27 39 27 48 18Z" fill="#fb7185"/>
+    <path d="M14 18L5 11V25L14 18Z" fill="#f43f5e"/>
+    <circle cx="40" cy="16" r="1.8" fill="#0f172a"/>
    </svg>
   </div>
   <div class="pez-pequeno p3">
    <svg class="pez-cuerpo" viewBox="0 0 64 36" fill="none">
-    <path d="M48 18C39 7 22 7 14 18C22 29 39 29 48 18Z" fill="#fb7185"/>
-    <path d="M14 18L3 10V26L14 18Z" fill="#e11d48"/>
-    <circle cx="40" cy="15.5" r="2" fill="#0f172a"/>
+    <path d="M47 18C39 9 22 9 13 18C22 27 39 27 47 18Z" fill="#34d399"/>
+    <path d="M13 18L4 11V25L13 18Z" fill="#10b981"/>
+    <circle cx="39" cy="16" r="1.8" fill="#0f172a"/>
    </svg>
   </div>
   <div class="pez-pequeno p4">
    <svg class="pez-cuerpo" viewBox="0 0 64 36" fill="none">
-    <path d="M48 18C39 7 22 7 14 18C22 29 39 29 48 18Z" fill="#34d399"/>
-    <path d="M14 18L3 10V26L14 18Z" fill="#059669"/>
-    <circle cx="40" cy="15.5" r="2" fill="#0f172a"/>
+    <path d="M47 18C38 8 22 8 13 18C22 28 38 28 47 18Z" fill="#a78bfa"/>
+    <path d="M13 18L4 10V26L13 18Z" fill="#8b5cf6"/>
+    <circle cx="39" cy="16" r="1.9" fill="#0f172a"/>
    </svg>
   </div>
   <div class="pez-pequeno p5">
    <svg class="pez-cuerpo" viewBox="0 0 64 36" fill="none">
-    <path d="M48 18C39 7 22 7 14 18C22 29 39 29 48 18Z" fill="#c084fc"/>
-    <path d="M14 18L3 10V26L14 18Z" fill="#9333ea"/>
-    <circle cx="40" cy="15.5" r="2" fill="#0f172a"/>
+    <path d="M48 18C40 10 23 10 14 18C23 26 40 26 48 18Z" fill="#38bdf8"/>
+    <path d="M14 18L5 12V24L14 18Z" fill="#0284c7"/>
+    <circle cx="40" cy="16" r="1.7" fill="#0f172a"/>
    </svg>
   </div>
   <div class="pez-pequeno p6">
    <svg class="pez-cuerpo" viewBox="0 0 64 36" fill="none">
-    <path d="M48 18C39 7 22 7 14 18C22 29 39 29 48 18Z" fill="#fde047"/>
-    <path d="M14 18L3 10V26L14 18Z" fill="#eab308"/>
-    <circle cx="40" cy="15.5" r="2" fill="#0f172a"/>
+    <path d="M48 18C39 9 23 9 14 18C23 27 39 27 48 18Z" fill="#fdba74"/>
+    <path d="M14 18L5 11V25L14 18Z" fill="#f97316"/>
+    <circle cx="40" cy="16" r="1.8" fill="#0f172a"/>
    </svg>
   </div>
   <div class="pez-pequeno p7">
    <svg class="pez-cuerpo" viewBox="0 0 64 36" fill="none">
-    <path d="M48 18C39 7 22 7 14 18C22 29 39 29 48 18Z" fill="#22d3ee"/>
-    <path d="M14 18L3 10V26L14 18Z" fill="#0891b2"/>
-    <circle cx="40" cy="15.5" r="2" fill="#0f172a"/>
+    <path d="M47 18C39 8 22 8 13 18C22 28 39 28 47 18Z" fill="#2dd4bf"/>
+    <path d="M13 18L4 10V26L13 18Z" fill="#0d9488"/>
+    <circle cx="39" cy="16" r="1.9" fill="#0f172a"/>
    </svg>
   </div>
   <div class="pez-pequeno p8">
    <svg class="pez-cuerpo" viewBox="0 0 64 36" fill="none">
-    <path d="M48 18C39 7 22 7 14 18C22 29 39 29 48 18Z" fill="#fb923c"/>
-    <path d="M14 18L3 10V26L14 18Z" fill="#ea580c"/>
-    <circle cx="40" cy="15.5" r="2" fill="#0f172a"/>
+    <path d="M48 18C39 9 23 9 14 18C23 27 39 27 48 18Z" fill="#f9a8d4"/>
+    <path d="M14 18L5 11V25L14 18Z" fill="#ec4899"/>
+    <circle cx="40" cy="16" r="1.8" fill="#0f172a"/>
    </svg>
   </div>
  </div>
 
+ <div class="ola-capa ola-0">
+  <svg class="ola-svg" viewBox="0 0 1440 220" preserveAspectRatio="none">
+   <path fill="#065f82" d="M0,95 C140,35 280,150 430,90 C580,30 720,150 870,90 C1020,30 1160,145 1310,85 C1380,58 1415,72 1440,85 L1440,220 L0,220 Z"/>
+  </svg>
+ </div>
+
  <div class="ola-capa ola-1">
-  <svg class="ola-svg" viewBox="0 0 1440 200" preserveAspectRatio="none">
-   <path fill="#087fa8" fill-opacity="0.96" d="M0,78 C210,42 410,102 650,76 C900,49 1110,95 1440,62 L1440,200 L0,200 Z"/>
+  <svg class="ola-svg" viewBox="0 0 1440 220" preserveAspectRatio="none">
+   <path fill="#087fa8" fill-opacity="0.96" d="M0,115 C150,165 290,45 450,105 C610,165 750,45 910,105 C1070,165 1220,50 1360,100 C1400,115 1425,112 1440,105 L1440,220 L0,220 Z"/>
   </svg>
  </div>
 
  <div class="ola-capa ola-2">
-  <svg class="ola-svg" viewBox="0 0 1440 200" preserveAspectRatio="none">
-   <path fill="#27b8e8" fill-opacity="0.98" d="M0,92 C230,68 420,112 680,88 C940,65 1160,105 1440,78 L1440,200 L0,200 Z"/>
+  <svg class="ola-svg" viewBox="0 0 1440 220" preserveAspectRatio="none">
+   <path fill="#27b8e8" fill-opacity="0.98" d="M0,105 C135,45 270,155 415,100 C560,45 700,155 850,100 C1000,45 1145,155 1295,100 C1365,75 1405,88 1440,102 L1440,220 L0,220 Z"/>
+   <path fill="none" stroke="#bae6fd" stroke-opacity="0.45" stroke-width="3" d="M0,105 C135,45 270,155 415,100 C560,45 700,155 850,100 C1000,45 1145,155 1295,100 C1365,75 1405,88 1440,102"/>
   </svg>
  </div>
 </div>
@@ -4236,132 +4244,28 @@ AUTH = """<!doctype html>
 <div class="auth">
  <div class="auth-header-centrado">
   <div class="auth-titulo-fila">
-   <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
-    <circle cx="12" cy="5" r="2.2"/>
-    <line x1="12" y1="7.2" x2="12" y2="20"/>
-    <line x1="8.5" y1="11" x2="15.5" y2="11"/>
-    <path d="M5 14a7 7 0 0 0 14 0"/>
+   <svg width="26" height="24" viewBox="0 0 64 54" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+    <path d="M45 17C37 9 22 9 14 17C22 25 37 25 45 17Z" fill="currentColor"/>
+    <path d="M14 17L4 10V24L14 17Z" fill="currentColor"/>
+    <circle cx="37" cy="15.5" r="2.1" fill="#0f172a"/>
+    <path d="M56 37C49 30 36 30 29 37C36 44 49 44 56 37Z" fill="currentColor" opacity="0.86"/>
+    <path d="M29 37L20 31V43L29 37Z" fill="currentColor" opacity="0.86"/>
+    <circle cx="49" cy="35.7" r="1.8" fill="#0f172a"/>
    </svg>
    <h2>{{ titulo }}</h2>
   </div>
   <p class="auth-subtitulo-proy">{{ proyecto_titulo }}</p>
  </div>
-
- {% for cat, m in mensajes %}<div class="{{ cat }}"{% if cat == 'err' %} data-sonido="error"{% endif %}>{{ m }}</div>{% endfor %}
-
- {% if modo == 'login' %}
-  <form method="post" id="form-login">
-   <label class="auth-label">Usuario</label>
-   <div class="input-icon-wrap">
-    <svg class="input-icon-svg" viewBox="0 0 24 24" fill="currentColor"><circle cx="12" cy="8" r="4"/><path d="M4.5 20.5c1.5-4.3 13.5-4.3 15 0z"/></svg>
-    <input type="text" id="input-usuario-login" name="usuario" placeholder="Ingresa tu usuario" required autofocus>
-   </div>
-
-   <label class="auth-label">Contraseña</label>
-   <div class="input-icon-wrap">
-    <svg class="input-icon-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg>
-    <input type="password" data-clave name="clave" placeholder="Ingresa tu contraseña" required>
-   </div>
-
-   <div class="auth-fila-opciones">
-    <label class="auth-check-mostrar"><input type="checkbox" onchange="verClave(this)"> Mostrar contraseña</label>
-    <a class="auth-link-olvide" href="{{ url_for('recuperar') }}">Olvidé mi contraseña</a>
-   </div>
-
-   <button class="btn-ingresar">Ingresar al sistema</button>
-  </form>
-
-  <form method="post" action="{{ url_for('invitado') }}" onsubmit="document.getElementById('nombre-invitado-hidden').value = document.getElementById('input-usuario-login').value;">
-   <input type="hidden" name="nombre_invitado" id="nombre-invitado-hidden">
-   <button class="btn-invitado-captura">
-    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="4"/><path d="M4.5 20.5c1.5-4.3 13.5-4.3 15 0"/></svg>
-    <span>Entrar como Invitado</span>
-   </button>
-  </form>
-
-  <p class="auth-registro-pie">¿No tienes cuenta? <a href="{{ url_for('registro') }}">Regístrate aquí</a></p>
-
- {% elif modo == 'registro' %}
-  <form method="post">
-   <label class="auth-label">Usuario ({{ min_u }}–{{ max_u }} caracteres)</label>
-   <div class="input-icon-wrap">
-    <svg class="input-icon-svg" viewBox="0 0 24 24" fill="currentColor"><circle cx="12" cy="8" r="4"/><path d="M4.5 20.5c1.5-4.3 13.5-4.3 15 0z"/></svg>
-    <input type="text" name="usuario" minlength="{{ min_u }}" maxlength="{{ max_u }}" required autofocus>
-   </div>
-
-   <label class="auth-label">Correo electrónico</label>
-   <div class="input-icon-wrap">
-    <svg class="input-icon-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="14" rx="2"/><polyline points="3 7 12 13 21 7"/></svg>
-    <input type="email" name="correo" placeholder="usuario@dominio.com" required>
-   </div>
-
-   <label class="auth-label">Contraseña (mín. {{ min_c }} caracteres)</label>
-   <div class="input-icon-wrap">
-    <svg class="input-icon-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg>
-    <input type="password" data-clave name="clave" minlength="{{ min_c }}" required>
-   </div>
-
-   <label class="auth-label">Confirmar contraseña</label>
-   <div class="input-icon-wrap">
-    <svg class="input-icon-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg>
-    <input type="password" data-clave name="confirmar" minlength="{{ min_c }}" required>
-   </div>
-
-   <div class="auth-fila-opciones">
-    <label class="auth-check-mostrar"><input type="checkbox" onchange="verClave(this)"> Mostrar contraseña</label>
-   </div>
-
-   <button class="btn-ingresar">Crear cuenta</button>
-  </form>
-  <p class="auth-registro-pie"><a href="{{ url_for('login') }}">← Volver a iniciar sesión</a></p>
-
- {% elif modo == 'recuperar' %}
-  <form method="post">
-   <label class="auth-label">Correo electrónico registrado</label>
-   <div class="input-icon-wrap">
-    <svg class="input-icon-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="14" rx="2"/><polyline points="3 7 12 13 21 7"/></svg>
-    <input type="email" name="correo" placeholder="usuario@dominio.com" required autofocus>
-   </div>
-   <button class="btn-ingresar">Generar enlace de recuperación</button>
-  </form>
-  {% if enlace %}
-  <div class="ok" style="flex-direction:column;align-items:flex-start">
-   <div>🔗 Enlace generado (válido por 15 minutos):</div>
-   <a href="{{ enlace }}" style="word-break:break-all;font-size:.82rem">{{ enlace }}</a>
-  </div>
-  {% endif %}
-  <p class="auth-registro-pie"><a href="{{ url_for('login') }}">← Volver a iniciar sesión</a></p>
-
- {% elif modo == 'resetear' %}
-  <form method="post">
-   <label class="auth-label">Nueva contraseña (mín. {{ min_c }} caracteres)</label>
-   <div class="input-icon-wrap">
-    <svg class="input-icon-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg>
-    <input type="password" data-clave name="clave" minlength="{{ min_c }}" required autofocus>
-   </div>
-
-   <label class="auth-label">Confirmar nueva contraseña</label>
-   <div class="input-icon-wrap">
-    <svg class="input-icon-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg>
-    <input type="password" data-clave name="confirmar" minlength="{{ min_c }}" required>
-   </div>
-
-   <div class="auth-fila-opciones">
-    <label class="auth-check-mostrar"><input type="checkbox" onchange="verClave(this)"> Mostrar contraseña</label>
-   </div>
-
-   <button class="btn-ingresar">Guardar nueva contraseña</button>
-  </form>
-  <p class="auth-registro-pie"><a href="{{ url_for('login') }}">← Volver a iniciar sesión</a></p>
- {% endif %}
-
+ {% for cat, m in get_flashed_messages(with_categories=true) %}<div class="{{ cat }}"{% if cat == 'err' %} data-sonido="error"{% endif %}>{{ m }}</div>{% endfor %}
+ {{ cuerpo|safe }}
  <div class="creditos-auth">
-  <div><strong>Equipo:</strong> Ian Muñoz-Hector Muñoz · Licenciatura en Informática</div>
-  <div><strong>IAs utilizadas:</strong> Claude (Anthropic) y Gemini (Google)</div>
+  <strong>Desarrolladores:</strong> Ian Muñoz-Hector Muñoz · Licenciatura en Informática<br>
+  <strong>IAs utilizadas:</strong> Claude (Anthropic) y Gemini (Google)
  </div>
 </div>
 <script>
- document.addEventListener('DOMContentLoaded', function() {
+ document.addEventListener('DOMContentLoaded', function(){
+  marcar();
   if (document.querySelector('[data-sonido="error"]')) {
    try {
     var AudioCtx = window.AudioContext || window.webkitAudioContext;
@@ -4384,43 +4288,75 @@ AUTH = """<!doctype html>
 </body></html>"""
 
 
-def _auth(modo, titulo, **extra):
-    return render_template_string(AUTH, modo=modo, titulo=titulo, proyecto_titulo=PROYECTO_TITULO,
-                                  min_u=MIN_USUARIO, max_u=MAX_USUARIO, min_c=MIN_CLAVE,
-                                  mensajes=get_flashed_messages(with_categories=True), **extra)
+def render_auth(titulo, cuerpo):
+    return render_template_string(AUTH, titulo=titulo, cuerpo=cuerpo, proyecto_titulo=PROYECTO_TITULO)
 
 
 @app.route("/login", methods=["GET", "POST"])
 def login():
-    if "uid" in session and usuario_por_id(session["uid"]) is not None:
-        return redirect(url_for("inicio"))
     if request.method == "POST":
         nombre = request.form.get("usuario", "").strip()
         clave = request.form.get("clave", "")
         if bloqueado(nombre):
-            flash("⏳ Demasiados intentos fallidos. Espera 5 minutos.", "err")
-            return _auth("login", "Registro de Usuarios")
-        u = usuario_por_nombre(nombre)
-        if not u or not check_password_hash(u["clave_hash"], clave):
+            flash("Demasiados intentos. Espera 5 minutos.", "err")
+        else:
+            u = usuario_por_nombre(nombre)
+            if u and check_password_hash(u["clave_hash"], clave):
+                INTENTOS.pop(nombre.lower(), None)
+                olvidar_sesion(u["id"])
+                session.clear()
+                session["uid"] = u["id"]
+                session.permanent = bool(request.form.get("recordar"))
+                return redirect(url_for("admin" if u["es_admin"] else "inicio"))
             registrar_fallo(nombre)
-            flash("❌ Usuario o contraseña incorrectos.", "err")
-            return _auth("login", "Registro de Usuarios")
-        INTENTOS.pop(nombre.lower(), None)
-        session.clear()
-        session["uid"] = u["id"]
-        session.permanent = True
-        return redirect(url_for("admin" if u["es_admin"] else "inicio"))
-    return _auth("login", "Registro de Usuarios")
+            flash("Usuario o contraseña incorrectos.", "err")
+    return render_auth("Registro de Usuarios", """
+    <form method="post">
+     <label class="auth-label" for="inp-usuario">Nombre de usuario</label>
+     <div class="input-icon-wrap">
+      <svg class="input-icon-svg" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+       <circle cx="12" cy="8" r="4"/>
+       <path d="M4.5 20.5c1.5-4.3 13.5-4.3 15 0z"/>
+      </svg>
+      <input id="inp-usuario" type="text" name="usuario" placeholder="Ingresa tu usuario" autocomplete="username" required>
+     </div>
+
+     <label class="auth-label" for="inp-clave">Contraseña</label>
+     <div class="input-icon-wrap">
+      <svg class="input-icon-svg" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+       <path d="M17 9h-1V7a4 4 0 0 0-8 0v2H7a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-8a2 2 0 0 0-2-2zm-7-2a2 2 0 1 1 4 0v2h-4V7z"/>
+      </svg>
+      <input id="inp-clave" type="password" name="clave" data-clave placeholder="Ingresa tu contraseña" autocomplete="current-password" required>
+     </div>
+
+     <div class="auth-fila-opciones">
+      <div class="auth-checks-col">
+       <label class="auth-check-mostrar"><input type="checkbox" onchange="verClave(this)"> Mostrar contraseña</label>
+       <label class="auth-check-mostrar"><input type="checkbox" name="recordar" value="1"> Mantener sesión iniciada</label>
+      </div>
+      <a class="auth-link-olvide" href="/recuperar">Olvidé mi contraseña</a>
+     </div>
+
+     <button type="submit" class="btn-ingresar">Ingresar</button>
+     <button type="submit" class="btn-invitado-captura" formaction="/invitado" formnovalidate>
+      <svg width="17" height="17" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+       <circle cx="12" cy="8" r="4"/>
+       <path d="M4.5 20.5c1.5-4.3 13.5-4.3 15 0z"/>
+      </svg>
+      <span>Entrar como invitado</span>
+     </button>
+    </form>
+    <p class="auth-registro-pie">¿No tienes cuenta? <a href="/registro">Regístrate aquí</a></p>""")
 
 
 @app.post("/invitado")
 def invitado():
-    raw_nombre = request.form.get("nombre_invitado", "").strip()
+    raw_nombre = request.form.get("usuario", "")
     nombre_limpio = _preparar_nombre_invitado(raw_nombre)
     if nombre_limpio and nombre_en_uso(nombre_limpio):
-        flash("⚠️ Ese nombre ya está en uso (registrado o conectado). Elige otro o déjalo vacío.", "err")
+        flash(f"No se pudo entrar como invitado: Ya existe un usuario registrado con el nombre '{nombre_limpio}'.", "err")
         return redirect(url_for("login"))
-    inv = crear_invitado(nombre_limpio)
+    inv = crear_invitado(raw_nombre)
     session.clear()
     session["uid"] = inv["id"]
     session.permanent = False
@@ -4432,27 +4368,31 @@ def registro():
     if request.method == "POST":
         nombre = request.form.get("usuario", "").strip()
         correo = request.form.get("correo", "").strip().lower()
-        clave = request.form.get("clave", "")
-        confirmar = request.form.get("confirmar", "")
+        c1, c2 = request.form.get("clave", ""), request.form.get("clave2", "")
         if not nombre_valido(nombre):
-            flash(f"⚠️ Usuario inválido ({MIN_USUARIO}–{MAX_USUARIO} caracteres, inicia con letra).", "err")
+            flash(f"Usuario inválido: {MIN_USUARIO}-{MAX_USUARIO} letras y números al final.", "err")
         elif not re.match(r"^[^@\s]+@[^@\s]+\.[^@\s]+$", correo):
-            flash("⚠️ Correo electrónico inválido.", "err")
-        elif len(clave) < MIN_CLAVE or clave != confirmar:
-            flash(f"⚠️ La contraseña debe tener al menos {MIN_CLAVE} caracteres y coincidir.", "err")
+            flash("Correo electrónico inválido.", "err")
+        elif len(c1) < MIN_CLAVE or c1 != c2:
+            flash(f"La contraseña debe tener al menos {MIN_CLAVE} caracteres y coincidir.", "err")
         elif nombre_en_uso(nombre):
-            flash("⚠️ Ese nombre de usuario ya está registrado.", "err")
+            flash("Ese usuario ya está registrado.", "err")
         elif correo_en_uso(correo):
-            flash("⚠️ Ese correo ya está registrado.", "err")
-        elif clave_en_uso(clave):
-            flash("⚠️ Esa contraseña ya está en uso, elige otra.", "err")
+            flash("Ese correo ya está registrado.", "err")
+        elif clave_en_uso(c1):
+            flash("Esa contraseña ya está en uso.", "err")
         else:
-            uid = crear_usuario(nombre, clave, correo)
             session.clear()
-            session["uid"] = uid
-            session.permanent = True
+            session["uid"] = crear_usuario(nombre, c1, correo)
             return redirect(url_for("inicio"))
-    return _auth("registro", "Registro de Nuevo Usuario")
+    return render_auth("Crear Cuenta", f"""<form method="post">
+     <input type="text" name="usuario" minlength="{MIN_USUARIO}" maxlength="{MAX_USUARIO}" placeholder="Usuario ({MIN_USUARIO}-{MAX_USUARIO} caracteres)" required>
+     <input type="email" name="correo" placeholder="Correo electrónico" required>
+     <input type="password" name="clave" data-clave minlength="{MIN_CLAVE}" placeholder="Contraseña (mín. {MIN_CLAVE})" required>
+     <input type="password" name="clave2" data-clave minlength="{MIN_CLAVE}" placeholder="Repetir contraseña" required>
+     <div style="margin:-4px 0 12px"><label><input type="checkbox" onchange="verClave(this)"> Mostrar contraseñas</label></div>
+     <button class="btn-ingresar">Crear cuenta</button></form>
+     <p class="auth-registro-pie"><a href="/login">Volver a iniciar sesión</a></p>""")
 
 
 @app.route("/recuperar", methods=["GET", "POST"])
@@ -4461,38 +4401,42 @@ def recuperar():
     if request.method == "POST":
         correo = request.form.get("correo", "").strip().lower()
         u = usuario_por_correo(correo)
-        if not u:
-            flash("❌ No existe una cuenta asociada a ese correo.", "err")
-        else:
-            token = secrets.token_urlsafe(32)
+        if u:
+            token = secrets.token_urlsafe(24)
             expira = (datetime.now(timezone.utc) + timedelta(minutes=15)).strftime("%Y-%m-%d %H:%M:%S")
             _consulta("UPDATE usuarios SET token_recuperacion=?, token_expira=? WHERE id=?", (token, expira, u["id"]))
             enlace = url_for("resetear", token=token, _external=True)
-            flash("✅ Enlace de recuperación generado correctamente.", "ok")
-    return _auth("recuperar", "Recuperar Contraseña", enlace=enlace)
+            flash("Enlace generado (válido por 15 minutos).", "ok")
+        else:
+            flash("No existe cuenta con ese correo.", "err")
+    extra = f'<div class="info"><a href="{enlace}">{enlace}</a></div>' if enlace else ""
+    return render_auth("Recuperar Contraseña", f"""<form method="post">
+     <input type="email" name="correo" placeholder="Correo electrónico" required>
+     <button class="btn-ingresar">Generar enlace</button></form>{extra}
+     <p class="auth-registro-pie"><a href="/login">Volver</a></p>""")
 
 
 @app.route("/resetear/<token>", methods=["GET", "POST"])
 def resetear(token):
     u = usuario_por_token(token)
-    if not u or not u["token_expira"]:
-        flash("❌ Enlace inválido o ya utilizado.", "err")
-        return redirect(url_for("login"))
-    if datetime.now(timezone.utc) > datetime.strptime(u["token_expira"], "%Y-%m-%d %H:%M:%S").replace(tzinfo=timezone.utc):
-        flash("⏳ El enlace expiró. Solicita uno nuevo.", "err")
+    if not u or u["token_expira"] < datetime.now(timezone.utc).strftime("%Y-%m-%d %H:%M:%S"):
+        flash("Enlace inválido o expirado.", "err")
         return redirect(url_for("recuperar"))
     if request.method == "POST":
-        clave = request.form.get("clave", "")
-        confirmar = request.form.get("confirmar", "")
-        if len(clave) < MIN_CLAVE or clave != confirmar:
-            flash(f"⚠️ La contraseña debe tener al menos {MIN_CLAVE} caracteres y coincidir.", "err")
-        elif clave_en_uso(clave, excepto_uid=u["id"]):
-            flash("⚠️ Esa contraseña ya está en uso, elige otra.", "err")
+        c1, c2 = request.form.get("clave", ""), request.form.get("clave2", "")
+        if len(c1) < MIN_CLAVE or c1 != c2:
+            flash("Contraseñas inválidas.", "err")
+        elif clave_en_uso(c1, u["id"]):
+            flash("Contraseña ya en uso.", "err")
         else:
-            cambiar_clave(u["id"], clave)
-            flash("✅ Contraseña actualizada. Ya puedes iniciar sesión.", "ok")
+            cambiar_clave(u["id"], c1)
+            flash("Contraseña actualizada.", "ok")
             return redirect(url_for("login"))
-    return _auth("resetear", f"Nueva Contraseña · {u['nombre']}")
+    return render_auth("Nueva Contraseña", f"""<form method="post">
+     <input type="password" name="clave" data-clave minlength="{MIN_CLAVE}" placeholder="Nueva contraseña" required>
+     <input type="password" name="clave2" data-clave minlength="{MIN_CLAVE}" placeholder="Confirmar contraseña" required>
+     <div style="margin:-4px 0 12px"><label><input type="checkbox" onchange="verClave(this)"> Mostrar</label></div>
+     <button class="btn-ingresar">Guardar contraseña</button></form>""")
 
 
 @app.post("/salir")
@@ -4506,12 +4450,12 @@ def salir():
 
 PLANTILLA_ADMIN = """<!doctype html>
 <html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Panel Admin · Proyecto 4</title>""" + CSS_BASE + """
+<title>Admin · {{ proyecto_titulo }}</title>""" + CSS_BASE + """
 <script>window.seccionInicial = 'cuentas';</script>""" + JS_SPA_TABLAS + """</head><body>
 
 <header class="topbar">
  <div class="topbar-izq">
-  <div class="logo-box">""" + SVG_PECES + """</div>
+  <div class="logo-box" title="Captura Marítima y Registro Pesquero">""" + SVG_PECES + """</div>
   <button type="button" class="menu-movil-btn" aria-label="Mostrar u ocultar menú" title="Mostrar / ocultar menú" onclick="toggleMenuLateral()">☰</button>
   <div class="topbar-sep"></div>
  </div>
@@ -4539,19 +4483,14 @@ PLANTILLA_ADMIN = """<!doctype html>
      <svg viewBox="0 0 24 24" fill="currentColor"><path d="M19.14 12.94c.04-.31.06-.63.06-.94s-.02-.63-.06-.94l2.03-1.58a.5.5 0 0 0 .12-.64l-1.92-3.32a.5.5 0 0 0-.6-.22l-2.39.96a7.1 7.1 0 0 0-1.63-.94l-.36-2.54a.5.5 0 0 0-.5-.42h-3.84a.5.5 0 0 0-.5.42l-.36 2.54c-.58.23-1.12.54-1.63.94l-2.39-.96a.5.5 0 0 0-.6.22L2.71 8.84a.5.5 0 0 0 .12.64l2.03 1.58c-.04.31-.06.63-.06.94s.02.63.06.94l-2.03 1.58a.5.5 0 0 0-.12.64l1.92 3.32c.13.22.39.31.6.22l2.39-.96c.51.4 1.05.71 1.63.94l.36 2.54c.05.24.26.42.5.42h3.84c.24 0 .45-.18.5-.42l.36-2.54c.58-.23 1.12-.54 1.63-.94l2.39.96c.22.09.47 0 .6-.22l1.92-3.32a.5.5 0 0 0-.12-.64l-2.03-1.58zM12 15.5A3.5 3.5 0 1 1 12 8.5a3.5 3.5 0 0 1 0 7z"/></svg>
      <span>Configuración</span>
     </button>
-    <button type="button" class="drop-item" onclick="abrirModal('modal-ayuda')">
-     <svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2a10 10 0 1 0 0 20 10 10 0 0 0 0-20zm1 15h-2v-2h2v2zm2.07-7.75-.9.92C13.45 10.9 13 11.5 13 13h-2v-.5c0-1.1.45-2.1 1.17-2.83l1.24-1.26c.37-.36.59-.86.59-1.41a2 2 0 1 0-4 0H8a4 4 0 1 1 8 0c0 .88-.36 1.68-.93 2.25z"/></svg>
-     <span>Ayuda</span>
-    </button>
-    <div class="drop-sep"></div>
     <a class="drop-item" href="{{ url_for('inicio') }}">
-     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 10.5L12 3l9 7.5"/><path d="M5 9.5V20h5v-6h4v6h5V9.5"/></svg>
+     <svg viewBox="0 0 24 24" fill="currentColor"><path d="M3 10.5L12 3l9 7.5V20h-6v-6h-6v6H3z"/></svg>
      <span>Ir al Sistema</span>
     </a>
     <div class="drop-sep"></div>
     <form method="post" action="{{ url_for('salir') }}" style="display:block">
      <button class="drop-item salir">
-      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></svg>
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></svg>
       <span>SALIR</span>
      </button>
     </form>
@@ -4563,221 +4502,153 @@ PLANTILLA_ADMIN = """<!doctype html>
 <aside class="sidebar">
  <div class="sidebar-label">Panel Admin</div>
  <button type="button" class="nav-btn activo" data-sec="cuentas" onclick="mostrarSeccion('cuentas')">
-  <svg viewBox="0 0 24 24" fill="none" stroke-width="2"><circle cx="9" cy="8" r="3.5"/><path d="M3 19c1-3.5 11-3.5 12 0"/><circle cx="17" cy="9" r="2.5"/><path d="M15 19c.6-2.2 5-2.2 6 0"/></svg>
+  <svg viewBox="0 0 24 24" fill="none" stroke-width="2"><circle cx="9" cy="7" r="4"/><path d="M3 21v-2a4 4 0 0 1 4-4h4a4 4 0 0 1 4 4v2"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/><path d="M21 21v-2a4 4 0 0 0-3-3.85"/></svg>
   <span>Cuentas<br>Registradas</span>
  </button>
- <button type="button" class="nav-btn" data-sec="resumen" onclick="mostrarSeccion('resumen')">
+ <button type="button" class="nav-btn" data-sec="ejecuciones" onclick="mostrarSeccion('ejecuciones')">
   <svg viewBox="0 0 24 24" fill="none" stroke-width="2"><rect x="4" y="13" width="3.5" height="7" rx="1"/><rect x="10.25" y="9" width="3.5" height="11" rx="1"/><rect x="16.5" y="5" width="3.5" height="15" rx="1"/></svg>
-  <span>Ejecuciones y<br>Método Alfa</span>
+  <span>Ejecuciones<br>Globales</span>
  </button>
- <button type="button" class="nav-btn" data-sec="seguridad" onclick="mostrarSeccion('seguridad')">
-  <svg viewBox="0 0 24 24" fill="none" stroke-width="2"><rect x="4" y="11" width="16" height="9" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg>
-  <span>Clave Admin y<br>Mantenimiento</span>
+ <button type="button" class="nav-btn" data-sec="resumen" onclick="mostrarSeccion('resumen')">
+  <svg viewBox="0 0 24 24" fill="none" stroke-width="2"><path d="M12 2L3 6v6c0 5.55 3.84 10.74 9 12 5.16-1.26 9-6.45 9-12V6l-9-4z"/></svg>
+  <span>Resumen<br>del Sistema</span>
  </button>
  <div class="sidebar-label" style="margin-top:8px">Navegación</div>
  <a class="nav-btn" href="{{ url_for('inicio') }}">
   <svg viewBox="0 0 24 24" fill="none" stroke-width="2"><path d="M3 10.5L12 3l9 7.5"/><path d="M5 9.5V20h5v-6h4v6h5V9.5"/></svg>
-  <span>Volver al Sistema</span>
+  <span>Volver al<br>Sistema</span>
  </a>
 </aside>
 
 <div class="app-shell">
  <main>
-  {% for cat, m in mensajes %}<div class="{{ cat }}">{{ m }}</div>{% endfor %}
+  {% for cat, m in get_flashed_messages(with_categories=true) %}<div class="{{ cat }}">{{ m }}</div>{% endfor %}
 
   <section id="sec-cuentas" class="seccion-panel activa">
    <div class="tarjeta-seccion">
-    <h2>👥 1. Cuentas Registradas ({{ cuentas|length }})</h2>
-    {% if cuentas %}
+    <h2>👥 Cuentas Registradas y Sesiones Activas ({{ cuentas|length }})</h2>
     <div class="wrap"><table>
-    <tr><th>ID</th><th>Usuario</th><th>Correo</th><th>Creación</th><th>Estado</th><th>Ejecuciones</th><th>Método Alfa</th><th>Cambiar contraseña</th><th>Acciones</th></tr>
-    {% for c in cuentas %}
-     {% set es_inv = c.es_invitado if c.es_invitado is defined else false %}
-     {% set r = resumen_cuenta(c.id, es_inv) %}
-     <tr>
-      <td><b>{{ 'INV' if es_inv else c.id }}</b></td>
-      <td>
-       <b>{{ c.nombre }}</b>
-       {% if es_inv %}<br><span class="badge-inv">Invitado</span>{% endif %}
-      </td>
-      <td>{{ c.correo or '—' }}</td>
-      <td>{{ fmt_fecha(c.creado) }}</td>
-      <td>{{ '🟢 En línea' if r.en_linea else '⚪ Desconectado' }}</td>
-      <td>{{ r.ejecuciones }}</td>
-      <td><b>{{ r.alfa }}</b></td>
-      <td>
-       {% if not es_inv %}
-       <form method="post" action="{{ url_for('admin_clave', uid=c.id) }}" style="display:flex;gap:6px;align-items:center">
-        <input class="sm" type="password" name="nueva" minlength="{{ min_c }}" placeholder="Nueva clave" required>
-        <button class="sm">Guardar</button>
-       </form>
-       {% else %}
-       <span style="opacity:.6;font-size:.82rem">Sin contraseña</span>
-       {% endif %}
-      </td>
-      <td style="white-space:nowrap">
-       {% if r.en_linea %}<form method="post" action="{{ url_for('admin_desconectar', uid=c.id) }}"><button class="sm">Desconectar</button></form> {% endif %}
-       <form method="post" action="{{ url_for('admin_borrar', uid=c.id) }}" onsubmit="return confirm('¿Eliminar {{ 'invitado' if es_inv else 'cuenta' }} {{ c.nombre }}?')"><button class="rojo sm">Eliminar</button></form>
-      </td>
-     </tr>
-    {% endfor %}
+    <tr><th>ID</th><th>Usuario</th><th>Correo</th><th>Creación</th><th>Estado</th><th>Ejecuciones</th><th>Alfa</th><th>Nueva clave</th><th>Acciones</th></tr>
+    {% for u in cuentas %}<tr>
+     <td><b>#{{ u.id }}</b></td>
+     <td><b>{{ u.nombre }}</b>{% if u.es_invitado %}<br><span class="badge-inv">👤 Invitado</span>{% endif %}</td>
+     <td>{{ u.correo or '—' }}</td><td>{{ u.creado }}</td>
+     <td>{{ '🟢 En línea' if u.en_linea else '⚪ Desconectado' }}</td><td>{{ u.ejecuciones }}</td><td><b>{{ u.alfa }}</b></td>
+     <td>{% if not u.es_invitado %}<form method="post" action="{{ url_for('admin_clave', uid=u.id) }}"><input class="sm" type="password" name="clave" minlength="{{ min_clave }}" placeholder="Mín. {{ min_clave }}" required><button class="sm">Cambiar</button></form>{% else %}<span style="opacity:.6;font-size:.82rem">Sin contraseña</span>{% endif %}</td>
+     <td style="white-space:nowrap">
+      {% if u.en_linea %}<form method="post" action="{{ url_for('admin_desconectar', uid=u.id) }}"><button class="sm">Cerrar sesión</button></form>{% endif %}
+      <form method="post" action="{{ url_for('admin_borrar', uid=u.id) }}" onsubmit="return confirm('¿Eliminar {{ u.nombre }}?')"><button class="rojo sm">Eliminar</button></form>
+     </td></tr>{% endfor %}
     </table></div>
-    {% else %}<p>No hay cuentas registradas todavía.</p>{% endif %}
+   </div>
+  </section>
+
+  <section id="sec-ejecuciones" class="seccion-panel">
+   <div class="tarjeta-seccion">
+    <div class="alfa-head-bar">
+     <h2 style="margin:0;border:none;padding:0">📊 Ejecuciones Globales ({{ ejecuciones|length }})</h2>
+     {% if ejecuciones %}
+     <form method="post" action="{{ url_for('admin_limpiar_ejecuciones') }}" onsubmit="return confirm('¿Seguro que deseas eliminar TODAS las ejecuciones globales? Esta acción reiniciará los contadores a 0.')">
+      <button class="rojo sm">🗑️ Limpiar todas las ejecuciones</button>
+     </form>
+     {% endif %}
+    </div>
+    <div class="wrap"><table>
+    <tr><th>Ejecución # (Usuario)</th><th>Usuario</th><th>Campo</th><th>Nombre</th><th>Método</th><th>Tiempo (ns)</th><th>Fecha</th></tr>
+    {% for e in ejecuciones %}<tr><td><b>#{{ e.id }}</b></td><td><b>{{ e.usuario }}</b></td><td>{{ e.campo }}</td><td>{{ e.nombre }}</td><td>{{ e.metodo }}</td><td><code>{{ "{:,}".format(e.ns) }} ns</code></td><td>{{ e.creado }}</td></tr>{% endfor %}
+    </table></div>
    </div>
   </section>
 
   <section id="sec-resumen" class="seccion-panel">
    <div class="tarjeta-seccion">
-    <h2>📊 2. Ejecuciones Globales y Método Alfa</h2>
-    <div class="resumen-grid" style="margin-bottom:16px">
-     <div class="mini-card"><small>Total de ejecuciones</small><strong>{{ todas|length }}</strong></div>
-     <div class="mini-card"><small>Método Alfa Global</small><strong>{{ alfa_global }}</strong></div>
-    </div>
-    {% if todas %}
-    <div class="wrap"><table>
-    <tr><th>ID</th><th>Usuario</th><th>Campo</th><th>Nombre</th><th>Método</th><th>Tiempo</th><th>Fecha</th><th>Borrar</th></tr>
-    {% for e in todas %}<tr><td><b>#{{ e.id }}</b></td><td>{{ e.usuario }}</td><td>{{ e.campo }}</td><td>{{ e.nombre }}</td><td>{{ e.metodo }}</td><td><code>{{ "{:,}".format(e.ns) }} ns</code></td><td>{{ e.creado }}</td>
-    <td><form method="post" action="{{ url_for('admin_borrar_ejecucion', eid=e.db_id) }}" onsubmit="return confirm('¿Eliminar ejecución #{{ e.id }} de {{ e.usuario }}?')"><button class="rojo sm">✕</button></form></td></tr>{% endfor %}
-    </table></div>
-    {% else %}<p>Sin ejecuciones registradas aún.</p>{% endif %}
-   </div>
-  </section>
-
-  <section id="sec-seguridad" class="seccion-panel">
-   <div class="tarjeta-seccion">
-    <h2>🔐 3. Contraseña Admin y Mantenimiento</h2>
-    <form method="post" action="{{ url_for('admin_mi_clave') }}" style="display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-bottom:18px">
-     <input type="password" name="actual" placeholder="Contraseña actual" required>
-     <input type="password" name="nueva" minlength="{{ min_c }}" placeholder="Nueva contraseña (mín. {{ min_c }})" required>
-     <input type="password" name="confirmar" minlength="{{ min_c }}" placeholder="Confirmar nueva contraseña" required>
-     <button>Actualizar clave Admin</button>
-    </form>
-    <h3>🧹 Mantenimiento de Bitácoras y Registros</h3>
-    <p>Archivos temporales en sesiones activas: <b>{{ n_archivos }}</b>.</p>
-    <div style="display:flex;gap:10px;flex-wrap:wrap">
-     <form method="post" action="{{ url_for('admin_limpiar_archivos') }}" onsubmit="return confirm('¿Borrar todos los archivos de bitácora generados?')"><button class="rojo">🧹 Limpiar bitácoras generadas</button></form>
-     <form method="post" action="{{ url_for('admin_limpiar_ejecuciones') }}" onsubmit="return confirm('¿Borrar TODAS las ejecuciones registradas en la base de datos?')"><button class="rojo">🗑️ Borrar todas las ejecuciones</button></form>
+    <h2>🛡️ Resumen del Sistema</h2>
+    <div class="resumen-grid">
+     <div class="mini-card"><small>Sesiones Activas</small><strong>{{ activos }}</strong></div>
+     <div class="mini-card"><small>Archivos Generados</small><strong>{{ n_archivos }}</strong></div>
+     <div class="mini-card"><small>Total Cuentas</small><strong>{{ cuentas|length }}</strong></div>
+     <div class="mini-card"><small>Total Ejecuciones</small><strong>{{ ejecuciones|length }}</strong></div>
     </div>
    </div>
   </section>
  </main>
- <footer class="pie-pagina"><p>Proyecto 4 · Panel Administrativo · <b>Desarrolladores:</b> Ian Muñoz-Hector Muñoz · Licenciatura en Informática</p></footer>
+ <footer class="pie-pagina"><p>Proyecto 4 · Panel de Administración · <b>Desarrolladores:</b> Ian Muñoz-Hector Muñoz · Licenciatura en Informática.</p></footer>
 </div>
-</body></html>"""
+</body></html>
+"""
 
 
 @app.get("/admin")
 def admin():
-    todas = todas_ejecuciones_db()
-    c = Counter(e["metodo"] for e in todas)
+    cuentas = []
+    for u in cuentas_no_admin():
+        info = resumen_cuenta(u["id"], es_invitado=False)
+        cuentas.append(dict(id=u["id"], nombre=u["nombre"], correo=u["correo"],
+                            creado=fmt_fecha(u["creado"]), es_invitado=False, **info))
+    for inv in invitados_activos():
+        info = resumen_cuenta(inv["id"], es_invitado=True)
+        cuentas.append(dict(id=inv["id"], nombre=inv["nombre"], correo="Modo invitado",
+                            creado=fmt_fecha(inv["creado"]), es_invitado=True, **info))
+    u_admin = usuario_por_id(g.uid)
+    correo_admin = u_admin["correo"] if u_admin and u_admin["correo"] else ADMIN_CORREO
+    creado_admin = fmt_fecha(u_admin["creado"]) if u_admin and u_admin["creado"] else "—"
     with SESIONES_LOCK:
-        c.update(EJECUCIONES_INVITADOS)
-    alfa_global = "%s (%d)" % max(c.items(), key=lambda x: x[1]) if c else "—"
-    u_db = usuario_por_id(g.uid)
-    correo_usuario = u_db["correo"] if u_db and u_db["correo"] else ADMIN_CORREO
-    creado_usuario = fmt_fecha(u_db["creado"]) if u_db and u_db["creado"] else "—"
-    cuentas_lista = list(cuentas_no_admin()) + invitados_activos()
+        activos = len(SESIONES)
     return render_template_string(
-        PLANTILLA_ADMIN, proyecto_titulo=PROYECTO_TITULO, usuario=g.usuario,
-        correo_usuario=correo_usuario, creado_usuario=creado_usuario, es_admin=g.es_admin, es_invitado=False,
-        cuentas=cuentas_lista, todas=todas, alfa_global=alfa_global, min_c=MIN_CLAVE,
-        n_archivos=len(archivos_generados()), resumen_cuenta=resumen_cuenta,
-        fmt_fecha=fmt_fecha, mensajes=get_flashed_messages(with_categories=True)
+        PLANTILLA_ADMIN, proyecto_titulo=PROYECTO_TITULO,
+        usuario=g.usuario, correo_usuario=correo_admin, creado_usuario=creado_admin,
+        es_admin=True, es_invitado=False, cuentas=cuentas,
+        ejecuciones=todas_ejecuciones_db(), activos=activos,
+        n_archivos=len(archivos_generados()), min_clave=MIN_CLAVE
     )
-
-
-@app.post("/admin/clave/<int:uid>")
-def admin_clave(uid):
-    nueva = request.form.get("nueva", "")
-    u = usuario_por_id(uid)
-    if not u or u["es_admin"]:
-        abort(404)
-    if len(nueva) < MIN_CLAVE:
-        flash(f"⚠️ La contraseña debe tener al menos {MIN_CLAVE} caracteres.", "err")
-    elif clave_en_uso(nueva, excepto_uid=uid):
-        flash("⚠️ Esa contraseña ya está en uso por otra cuenta.", "err")
-    else:
-        cambiar_clave(uid, nueva)
-        flash(f"✅ Contraseña de '{u['nombre']}' actualizada.", "ok")
-    return redirect(url_for("admin"))
-
-
-@app.post("/admin/mi_clave")
-def admin_mi_clave():
-    actual, nueva, conf = request.form.get("actual", ""), request.form.get("nueva", ""), request.form.get("confirmar", "")
-    u = usuario_por_id(g.uid)
-    if not check_password_hash(u["clave_hash"], actual):
-        flash("❌ La contraseña actual no es correcta.", "err")
-    elif len(nueva) < MIN_CLAVE or nueva != conf:
-        flash(f"⚠️ La nueva contraseña debe tener al menos {MIN_CLAVE} caracteres y coincidir.", "err")
-    else:
-        cambiar_clave(g.uid, nueva)
-        flash("✅ Contraseña del administrador actualizada.", "ok")
-    return redirect(url_for("admin"))
-
-
-@app.post("/admin/desconectar/<path:uid>")
-def admin_desconectar(uid):
-    try:
-        uid_int = int(uid)
-    except ValueError:
-        abort(404)
-    u = usuario_por_id(uid_int)
-    if not u or u["es_admin"]:
-        abort(404)
-    olvidar_sesion(uid_int)
-    flash(f"🔌 Sesión de '{u['nombre']}' cerrada.", "ok")
-    return redirect(url_for("admin"))
-
-
-@app.post("/admin/borrar/<path:uid>")
-def admin_borrar(uid):
-    try:
-        uid_int = int(uid)
-    except ValueError:
-        abort(404)
-    u = usuario_por_id(uid_int)
-    if not u or u["es_admin"]:
-        abort(404)
-    borrar_cuenta(uid_int)
-    flash(f"🗑️ Cuenta '{u['nombre']}' eliminada.", "ok")
-    return redirect(url_for("admin"))
-
-
-@app.post("/admin/borrar_ejecucion/<int:eid>")
-def admin_borrar_ejecucion(eid):
-    fila = _consulta("SELECT usuario_id FROM ejecuciones WHERE id = ?", (eid,))
-    _consulta("DELETE FROM ejecuciones WHERE id = ?", (eid,))
-    if fila:
-        uid_ej = fila["usuario_id"]
-        restantes = _consulta("SELECT id FROM ejecuciones WHERE usuario_id = ? ORDER BY id ASC", (uid_ej,), todos=True)
-        for idx_nuevo, r in enumerate(restantes, start=1):
-            _consulta("UPDATE ejecuciones SET numero_ejecucion = ? WHERE id = ?", (idx_nuevo, r["id"]))
-    flash("🗑️ Ejecución eliminada y numeración reajustada.", "ok")
-    return redirect(url_for("admin"))
 
 
 @app.post("/admin/limpiar_ejecuciones")
 def admin_limpiar_ejecuciones():
     _consulta("DELETE FROM ejecuciones")
+    _consulta("DELETE FROM sqlite_sequence WHERE name='ejecuciones'")
     with SESIONES_LOCK:
         EJECUCIONES_INVITADOS.clear()
         for s in SESIONES.values():
             with s["lock"]:
-                s["st"]["historial"] = []
                 s["st"]["historial_sesion"] = []
+                s["st"]["historial"] = []
                 s["st"]["bench_campos"] = {}
-    flash("🗑️ Historial global de ejecuciones borrado.", "ok")
+    flash("🧹 Se eliminaron todas las ejecuciones globales.", "ok")
     return redirect(url_for("admin"))
 
 
-@app.post("/admin/limpiar_archivos")
-def admin_limpiar_archivos():
-    for p in archivos_generados():
-        p.unlink(missing_ok=True)
-    flash("🧹 Bitácoras y archivos generados eliminados.", "ok")
+@app.post("/admin/clave/<int:uid>")
+def admin_clave(uid):
+    clave = request.form.get("clave", "")
+    u = usuario_por_id(uid)
+    if not u or u["es_admin"]:
+        abort(404)
+    if len(clave) < MIN_CLAVE or clave_en_uso(clave, uid):
+        flash("Contraseña inválida o repetida.", "err")
+    else:
+        cambiar_clave(uid, clave)
+        flash(f"Clave actualizada para {u['nombre']}.", "ok")
+    return redirect(url_for("admin"))
+
+
+@app.post("/admin/desconectar/<int(signed=True):uid>")
+def admin_desconectar(uid):
+    u = usuario_por_id(uid)
+    if u and not u["es_admin"]:
+        olvidar_sesion(uid)
+        flash("Sesión cerrada.", "ok")
+    return redirect(url_for("admin"))
+
+
+@app.post("/admin/borrar/<int(signed=True):uid>")
+def admin_borrar(uid):
+    u = usuario_por_id(uid)
+    if u and not u["es_admin"]:
+        borrar_cuenta(uid)
+        flash("Cuenta eliminada.", "ok")
     return redirect(url_for("admin"))
 
 
 if __name__ == "__main__":
-    app.run(debug=True, threaded=True)
+    app.run(debug=True)
